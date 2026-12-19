@@ -312,3 +312,18 @@ export type SampleQuote = QuoteInput & {
   blurb: string;
   total: number;
 };
+
+export type ShopClaim = {
+  id: string;
+  shopUserId: string;
+  claimantName: string;
+  email: string;
+  phone: string;
+  shopName: string;
+  city: string;
+  zip: string;
+  barArd: string;
+  note: string;
+  status: "pending" | "approved" | "declined";
+  createdAt: string;
+};

@@ -1,17 +1,29 @@
 import { clampMoney, isValidZip, looksLikeContact, normalizeZip } from "./format";
+import { HttpError } from "./http";
 import type { LineItem, QuoteInput, QuoteSource, ServiceType, ShopType } from "./types";
+
+const MAX_TEXT = 180;
+const MAX_NOTE = 600;
+const MAX_ITEMS = 20;
+
+function text(value: unknown, max = MAX_TEXT): string {
+  return String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+}
 
 export function parseQuoteInput(body: unknown): QuoteInput {
   const data = (body ?? {}) as Record<string, unknown>;
   const year = Number(data.year);
-  const make = String(data.make ?? "").trim();
-  const model = String(data.model ?? "").trim();
+  const make = text(data.make, 40);
+  const model = text(data.model, 40);
   const zip = normalizeZip(String(data.zip ?? ""));
-  const itemsRaw = Array.isArray(data.items) ? data.items : [];
+  const itemsRaw = Array.isArray(data.items) ? data.items.slice(0, MAX_ITEMS) : [];
   const items: LineItem[] = itemsRaw.map((item) => {
     const row = (item ?? {}) as Record<string, unknown>;
     return {
-      description: String(row.description ?? "").trim() || "Repair item",
+      description: text(row.description, 120) || "Repair item",
       parts: clampMoney(row.parts),
       labor: clampMoney(row.labor),
       fees: clampMoney(row.fees),
@@ -19,13 +31,16 @@ export function parseQuoteInput(body: unknown): QuoteInput {
   });
 
   if (!Number.isFinite(year) || year < 1980 || year > new Date().getFullYear() + 1) {
-    throw new Error("Enter a valid vehicle year");
+    throw new HttpError("Enter a valid vehicle year");
   }
-  if (!make || !model) throw new Error("Enter the vehicle make and model");
-  if (!isValidZip(zip)) throw new Error("Enter a 5-digit ZIP code");
-  if (items.length === 0) throw new Error("Add at least one repair line item");
+  if (!make || !model) throw new HttpError("Enter the vehicle make and model");
+  if (!isValidZip(zip)) throw new HttpError("Enter a 5-digit ZIP code");
+  if (items.length === 0) throw new HttpError("Add at least one repair line item");
   if (items.every((item) => item.parts + item.labor + item.fees <= 0)) {
-    throw new Error("Each quote needs dollar amounts for parts, labor, or fees");
+    throw new HttpError("Each quote needs dollar amounts for parts, labor, or fees");
+  }
+  if (items.some((item) => item.parts + item.labor + item.fees > 50000)) {
+    throw new HttpError("A line item looks too high. Check the dollar amounts.");
   }
 
   const shopType: ShopType = data.shopType === "independent" ? "independent" : "dealership";
@@ -37,7 +52,7 @@ export function parseQuoteInput(body: unknown): QuoteInput {
     make,
     model,
     zip,
-    shopName: String(data.shopName ?? "").trim(),
+    shopName: text(data.shopName, 80),
     shopType,
     items,
     source,
@@ -51,14 +66,14 @@ export function parseJobInput(body: unknown): {
   zip: string;
 } {
   const data = (body ?? {}) as Record<string, unknown>;
-  const quoteId = String(data.quoteId ?? "").trim();
-  const driverFirstName = String(data.driverFirstName ?? "").trim();
-  const contact = String(data.contact ?? "").trim();
+  const quoteId = text(data.quoteId, 80);
+  const driverFirstName = text(data.driverFirstName, 40);
+  const contact = text(data.contact, 80);
   const zip = normalizeZip(String(data.zip ?? ""));
-  if (!quoteId) throw new Error("Missing quote");
-  if (!driverFirstName) throw new Error("Enter your first name");
-  if (!looksLikeContact(contact)) throw new Error("Enter a phone number or email");
-  if (!isValidZip(zip)) throw new Error("Enter a 5-digit ZIP code");
+  if (!quoteId) throw new HttpError("Missing quote");
+  if (!driverFirstName) throw new HttpError("Enter your first name");
+  if (!looksLikeContact(contact)) throw new HttpError("Enter a phone number or email");
+  if (!isValidZip(zip)) throw new HttpError("Enter a 5-digit ZIP code");
   return { quoteId, driverFirstName, contact, zip };
 }
 
@@ -78,20 +93,21 @@ export function parseBidInput(body: unknown): {
   barArd: string;
 } {
   const data = (body ?? {}) as Record<string, unknown>;
-  const mechanicName = String(data.mechanicName ?? "").trim();
-  const shopName = String(data.shopName ?? "").trim();
-  const phone = String(data.phone ?? "").trim();
+  const mechanicName = text(data.mechanicName, 80);
+  const shopName = text(data.shopName, 80);
+  const phone = text(data.phone, 40);
   const price = clampMoney(data.price);
-  const availability = String(data.availability ?? "").trim();
-  const warranty = String(data.warranty ?? "").trim();
-  const notes = String(data.notes ?? "").trim();
+  const availability = text(data.availability, 80);
+  const warranty = text(data.warranty, 80);
+  const notes = text(data.notes, MAX_NOTE);
   const serviceType: ServiceType = data.serviceType === "mobile" ? "mobile" : "shop";
-  if (!mechanicName || !shopName) throw new Error("Enter your name and shop name");
-  if (!looksLikeContact(phone)) throw new Error("Enter a phone number");
-  if (price <= 0) throw new Error("Enter a bid price");
-  if (!availability) throw new Error("Enter earliest availability");
-  if (!warranty) throw new Error("Enter the warranty");
-  if (data.priceLock === false) throw new Error("Confirm the Price-Lock commitment before submitting");
+  if (!mechanicName || !shopName) throw new HttpError("Enter your name and shop name");
+  if (!looksLikeContact(phone)) throw new HttpError("Enter a phone number");
+  if (price <= 0) throw new HttpError("Enter a bid price");
+  if (price > 50000) throw new HttpError("That bid price looks too high");
+  if (!availability) throw new HttpError("Enter earliest availability");
+  if (!warranty) throw new HttpError("Enter the warranty");
+  if (data.priceLock === false) throw new HttpError("Confirm the Price-Lock commitment before submitting");
   return {
     mechanicName,
     shopName,
@@ -101,15 +117,42 @@ export function parseBidInput(body: unknown): {
     availability,
     warranty,
     notes,
-    templateUsed: String(data.templateUsed ?? "").trim(),
+    templateUsed: text(data.templateUsed, 40),
     priceLock: data.priceLock !== false,
-    partsTier: String(data.partsTier ?? "OEM-equivalent").trim() || "OEM-equivalent",
+    partsTier: text(data.partsTier, 40) || "OEM-equivalent",
     laborHours: Math.max(0, Number(data.laborHours) || 0),
-    barArd: String(data.barArd ?? "").trim().toUpperCase(),
+    barArd: text(data.barArd, 20).toUpperCase(),
   };
 }
 
-export function jsonError(error: unknown, status = 400) {
-  const message = error instanceof Error ? error.message : "Something went wrong";
-  return Response.json({ error: message }, { status });
+export function parseClaimInput(body: unknown): {
+  shopUserId: string;
+  claimantName: string;
+  email: string;
+  phone: string;
+  shopName: string;
+  city: string;
+  zip: string;
+  barArd: string;
+  note: string;
+} {
+  const data = (body ?? {}) as Record<string, unknown>;
+  const shopUserId = text(data.shopUserId, 80);
+  const claimantName = text(data.claimantName, 80);
+  const email = text(data.email, 80).toLowerCase();
+  const phone = text(data.phone, 40);
+  const shopName = text(data.shopName, 80);
+  const city = text(data.city, 60);
+  const zip = normalizeZip(String(data.zip ?? ""));
+  const barArd = text(data.barArd, 20).toUpperCase();
+  const note = text(data.note, MAX_NOTE);
+  if (!claimantName) throw new HttpError("Enter your name");
+  if (!email.includes("@") || !email.includes(".")) throw new HttpError("Enter a valid email");
+  if (!looksLikeContact(phone)) throw new HttpError("Enter a phone number");
+  if (!shopName) throw new HttpError("Enter the shop name");
+  if (!city) throw new HttpError("Enter the shop city");
+  if (!isValidZip(zip)) throw new HttpError("Enter a 5-digit ZIP code");
+  return { shopUserId, claimantName, email, phone, shopName, city, zip, barArd, note };
 }
+
+export { jsonError } from "./http";

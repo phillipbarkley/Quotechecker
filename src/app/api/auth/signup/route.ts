@@ -2,14 +2,16 @@ import { NextResponse } from "next/server";
 import { attachSession } from "@/lib/auth";
 import { createUser } from "@/lib/db";
 import { isValidZip, normalizeZip } from "@/lib/format";
-import { jsonError } from "@/lib/validate";
+import { jsonError, readJson } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as Record<string, unknown>;
+    rateLimit(request, "signup", 8);
+    const body = await readJson(request);
     const email = String(body.email ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
     const name = String(body.name ?? "").trim();

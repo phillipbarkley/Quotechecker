@@ -31,13 +31,22 @@ import type {
   ReferralStats,
   Review,
   ServiceType,
+  ShopClaim,
   ShopType,
   StoredQuote,
   UserRole,
   Vehicle,
 } from "./types";
+import { marketRegionForZip, regionMatches } from "./regions";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+function resolveDataDir(): string {
+  const fromEnv = process.env.QUOTECHECKER_DATA_DIR?.trim();
+  if (fromEnv) return fromEnv;
+  if (fs.existsSync("/app/data")) return "/app/data";
+  return path.join(process.cwd(), "data");
+}
+
+const DATA_DIR = resolveDataDir();
 const DB_PATH = path.join(DATA_DIR, "quotechecker.db");
 const SCHEMA_VERSION = "6";
 
@@ -294,29 +303,46 @@ function getDb(): Database.Database {
   return db;
 }
 
+function tableExists(database: Database.Database, name: string): boolean {
+  const row = database.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) as
+    | { name: string }
+    | undefined;
+  return Boolean(row);
+}
+
+function ensureAdditiveSchema(database: Database.Database): void {
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS shop_claims (
+      id TEXT PRIMARY KEY,
+      shop_user_id TEXT NOT NULL DEFAULT '',
+      claimant_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      shop_name TEXT NOT NULL,
+      city TEXT NOT NULL,
+      zip TEXT NOT NULL,
+      bar_ard TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TEXT NOT NULL
+    );
+  `);
+}
+
 function migrate(database: Database.Database): void {
   database.exec(`CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);
   const version = database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get() as
     | { value: string }
     | undefined;
-  if (version?.value === SCHEMA_VERSION) return;
+  if (tableExists(database, "users")) {
+    ensureAdditiveSchema(database);
+    if (version?.value !== SCHEMA_VERSION) {
+      database.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)").run(SCHEMA_VERSION);
+    }
+    return;
+  }
 
   database.pragma("foreign_keys = OFF");
-  database.exec(`
-    DROP TABLE IF EXISTS funnel_events;
-    DROP TABLE IF EXISTS shop_credit_ledger;
-    DROP TABLE IF EXISTS change_orders;
-    DROP TABLE IF EXISTS referrals;
-    DROP TABLE IF EXISTS reviews;
-    DROP TABLE IF EXISTS messages;
-    DROP TABLE IF EXISTS bids;
-    DROP TABLE IF EXISTS jobs;
-    DROP TABLE IF EXISTS quotes;
-    DROP TABLE IF EXISTS vehicles;
-    DROP TABLE IF EXISTS mechanic_profiles;
-    DROP TABLE IF EXISTS sessions;
-    DROP TABLE IF EXISTS users;
-  `);
   database.exec(`
     CREATE TABLE users (
       id TEXT PRIMARY KEY,
@@ -495,6 +521,7 @@ function migrate(database: Database.Database): void {
   `);
   database.pragma("foreign_keys = ON");
   seed(database);
+  ensureAdditiveSchema(database);
   database.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)").run(SCHEMA_VERSION);
 }
 
@@ -927,11 +954,28 @@ export function updateMechanicProfile(userId: string, patch: Partial<MechanicPro
   return getMechanicProfile(userId)!;
 }
 
-export function listMechanics(): MechanicPublic[] {
+export function listMechanics(filters?: { q?: string; region?: string; city?: string }): MechanicPublic[] {
   const rows = getDb().prepare("SELECT * FROM mechanic_profiles ORDER BY rating_avg DESC, review_count DESC, completed_jobs DESC").all() as Array<
     Parameters<typeof mapProfile>[0]
   >;
-  return rows.map((row) => getMechanicPublic(row.user_id)!).filter(Boolean);
+  const query = filters?.q?.trim().toLowerCase() ?? "";
+  const city = filters?.city?.trim().toLowerCase() ?? "";
+  return rows
+    .map((row) => getMechanicPublic(row.user_id)!)
+    .filter(Boolean)
+    .filter((mechanic) => {
+      if (filters?.region && filters.region !== "all" && !regionMatches(mechanic.zip, filters.region)) {
+        const hay = `${mechanic.city} ${mechanic.bio}`.toLowerCase();
+        const regionOk =
+          (filters.region === "Orange County" && hay.includes("orange county")) ||
+          (filters.region === "Inland Empire" && hay.includes("inland empire"));
+        if (!regionOk) return false;
+      }
+      if (city && mechanic.city.toLowerCase() !== city) return false;
+      if (!query) return true;
+      const hay = `${mechanic.shopName} ${mechanic.city} ${mechanic.zip} ${mechanic.specialties.join(" ")} ${mechanic.bio}`.toLowerCase();
+      return hay.includes(query);
+    });
 }
 
 export function getMechanicPublic(userId: string): MechanicPublic | null {
@@ -1173,6 +1217,13 @@ export function getReview(jobId: string): Review | null {
   };
 }
 
+export function getJobByQuoteId(quoteId: string): JobDetail | null {
+  const row = getDb().prepare("SELECT id FROM jobs WHERE quote_id = ? ORDER BY created_at DESC").get(quoteId) as
+    | { id: string }
+    | undefined;
+  return row ? getJobDetail(row.id) : null;
+}
+
 export function getJobDetail(id: string): JobDetail | null {
   const job = getJob(id);
   if (!job) return null;
@@ -1184,18 +1235,23 @@ export function getJobDetail(id: string): JobDetail | null {
   return { ...job, quote, bids, messages: listMessages(job.id), review: getReview(job.id), changeOrders: listChangeOrders(job.id) };
 }
 
-export function listOpenJobs(filters?: { zip?: string; specialty?: string }): JobDetail[] {
+export function listOpenJobs(filters?: { zip?: string; specialty?: string; region?: string; city?: string }): JobDetail[] {
   return listJobs()
     .filter((job) => job.status === "open")
     .map((job) => getJobDetail(job.id))
     .filter((job): job is JobDetail => Boolean(job))
     .filter((job) => {
+      if (filters?.region && filters.region !== "all" && !regionMatches(job.zip, filters.region)) return false;
+      if (filters?.city) {
+        const city = cityForZip(job.zip).replace(/, CA$/i, "").toLowerCase();
+        if (city !== filters.city.trim().toLowerCase() && !city.includes(filters.city.trim().toLowerCase())) return false;
+      }
       if (filters?.zip && job.zip.slice(0, 3) !== filters.zip.slice(0, 3) && job.zip !== filters.zip) {
         const sameRegion = job.zip.slice(0, 3) === filters.zip.slice(0, 3);
         if (!sameRegion && filters.zip.length === 5) return job.zip === filters.zip || sameRegion;
       }
       if (filters?.specialty) {
-        const hay = job.quote.items.map((item) => item.description).join(" ").toLowerCase();
+        const hay = `${job.quote.items.map((item) => item.description).join(" ")} ${job.quote.make} ${job.quote.model}`.toLowerCase();
         return hay.includes(filters.specialty.toLowerCase()) || specialtyAlias(filters.specialty, hay);
       }
       return true;
@@ -1514,7 +1570,9 @@ export function trackReferral(code: string, kind: "click" | "scan" | "beat", amo
 export function listFeed(filters?: { repairType?: string; region?: string; sort?: string }): FeedItem[] {
   const quotes = listQuotes().map((quote) => {
     const repairType = primaryRepair(quote);
-    const region = marketLabel(quote.zip, quote.analysis.regionName);
+    const region = marketRegionForZip(quote.zip) === "Southern California"
+      ? marketLabel(quote.zip, quote.analysis.regionName)
+      : marketRegionForZip(quote.zip);
     const job = listJobs().find((item) => item.quoteId === quote.id);
     const jobBids = job ? listBids(job.id) : [];
     const winning = job?.acceptedBidId ? jobBids.find((bid) => bid.id === job.acceptedBidId) : [...jobBids].sort((a, b) => a.price - b.price)[0];
@@ -1546,7 +1604,13 @@ export function listFeed(filters?: { repairType?: string; region?: string; sort?
 
   return quotes
     .filter((item) => {
-      if (filters?.region && filters.region !== "all" && item.region !== filters.region) return false;
+      if (filters?.region && filters.region !== "all") {
+        if (filters.region === "IE / OC") {
+          if (item.region !== "Inland Empire" && item.region !== "Orange County" && item.region !== "IE / OC") return false;
+        } else if (item.region !== filters.region) {
+          return false;
+        }
+      }
       if (filters?.repairType && filters.repairType !== "all") {
         const hay = `${item.repairType} ${item.vehicle}`.toLowerCase();
         if (filters.repairType === "Biggest Ripoffs") return (item.savedPct ?? 0) >= 30 || item.amount >= 300;
@@ -1641,6 +1705,7 @@ export function adminSnapshot() {
     bids,
     users,
     mechanics,
+    claims: listShopClaims(),
     funnel: funnelStats(),
     stats: {
       userCount: users.length,
@@ -1787,6 +1852,82 @@ export function grantFoundingBeta(shopUserId: string): void {
   if (seated) {
     addLedgerRow(shopUserId, 10, "Free Founding Beta credits", "founding_beta", addDaysIso(30));
   }
+}
+
+function mapClaim(row: {
+  id: string;
+  shop_user_id: string;
+  claimant_name: string;
+  email: string;
+  phone: string;
+  shop_name: string;
+  city: string;
+  zip: string;
+  bar_ard: string;
+  note: string;
+  status: ShopClaim["status"];
+  created_at: string;
+}): ShopClaim {
+  return {
+    id: row.id,
+    shopUserId: row.shop_user_id,
+    claimantName: row.claimant_name,
+    email: row.email,
+    phone: row.phone,
+    shopName: row.shop_name,
+    city: row.city,
+    zip: row.zip,
+    barArd: row.bar_ard,
+    note: row.note,
+    status: row.status,
+    createdAt: row.created_at,
+  };
+}
+
+export function listShopClaims(): ShopClaim[] {
+  const rows = getDb().prepare("SELECT * FROM shop_claims ORDER BY created_at DESC").all() as Array<Parameters<typeof mapClaim>[0]>;
+  return rows.map(mapClaim);
+}
+
+export function createShopClaim(input: {
+  shopUserId?: string;
+  claimantName: string;
+  email: string;
+  phone: string;
+  shopName: string;
+  city: string;
+  zip: string;
+  barArd?: string;
+  note?: string;
+}): ShopClaim {
+  if (input.shopUserId) {
+    const existing = getDb()
+      .prepare("SELECT id FROM shop_claims WHERE shop_user_id = ? AND status = 'pending'")
+      .get(input.shopUserId) as { id: string } | undefined;
+    if (existing) throw new Error("This shop already has a pending claim");
+  }
+  const claim: ShopClaim = {
+    id: newId("claim"),
+    shopUserId: input.shopUserId?.trim() ?? "",
+    claimantName: input.claimantName.trim(),
+    email: input.email.trim().toLowerCase(),
+    phone: input.phone.trim(),
+    shopName: input.shopName.trim(),
+    city: input.city.trim(),
+    zip: input.zip,
+    barArd: (input.barArd ?? "").trim().toUpperCase(),
+    note: (input.note ?? "").trim(),
+    status: "pending",
+    createdAt: nowIso(),
+  };
+  getDb()
+    .prepare(
+      `INSERT INTO shop_claims (
+        id, shop_user_id, claimant_name, email, phone, shop_name, city, zip, bar_ard, note, status, created_at
+      ) VALUES (@id, @shopUserId, @claimantName, @email, @phone, @shopName, @city, @zip, @barArd, @note, @status, @createdAt)`,
+    )
+    .run(claim);
+  return claim;
 }
 
 export const DEMO_ACCOUNTS = {
