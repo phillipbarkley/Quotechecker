@@ -1669,7 +1669,13 @@ th {
   }
 
   .app-shell.has-mobile-cta {
-    padding-bottom: 248px;
+    padding-bottom: 220px;
+  }
+
+  .estimate-result .btn-hero {
+    font-size: 17px;
+    line-height: 1.25;
+    padding: 16px 14px;
   }
 
   .bottom-nav {
