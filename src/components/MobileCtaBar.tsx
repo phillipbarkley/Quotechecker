@@ -38,7 +38,8 @@ export function MobileCtaBar() {
 
     function attach() {
       if (cancelled) return true;
-      const heroActions = document.querySelector(".simple-home .btn-hero");
+      const heroButtons = document.querySelectorAll(".simple-home .btn-hero");
+      const heroActions = heroButtons[heroButtons.length - 1];
       if (!heroActions) return false;
       watchHero(heroActions);
       watchFooter();
