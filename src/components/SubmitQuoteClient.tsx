@@ -1,8 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Scorecard } from "@/components/Scorecard";
+import {
+  ILLUSTRATIVE_SAMPLE_PLACE,
+  ILLUSTRATIVE_SAMPLE_PRICE,
+  ILLUSTRATIVE_SAMPLE_REPAIR,
+  ILLUSTRATIVE_SAMPLE_VEHICLE,
+  buildIllustrativeSampleQuote,
+  formLooksEmpty,
+  formMatchesIllustrativeSample,
+} from "@/lib/demo-quote";
 import { previewSavings } from "@/lib/estimate";
 import { money } from "@/lib/format";
 import { REPAIR_PRESETS } from "@/lib/regions";
@@ -27,6 +37,7 @@ export function SubmitQuoteClient() {
   const params = useSearchParams();
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
+  const demoStarted = useRef(false);
   const [step, setStep] = useState<Step>(1);
   const [form, setForm] = useState<QuoteInput>(blankForm);
   const [vehicle, setVehicle] = useState("");
@@ -38,6 +49,8 @@ export function SubmitQuoteClient() {
   const [quote, setQuote] = useState<StoredQuote | null>(null);
   const [copied, setCopied] = useState(false);
   const [statusUrl, setStatusUrl] = useState("");
+  const [demoPreview, setDemoPreview] = useState(false);
+  const sampleQuote = useMemo(() => buildIllustrativeSampleQuote(), []);
 
   const payload = useMemo<QuoteInput>(() => {
     const parsed = parseVehicleText(vehicle);
@@ -61,6 +74,50 @@ export function SubmitQuoteClient() {
   }, [form, vehicle, place, price]);
 
   const preview = useMemo(() => previewSavings(payload), [payload]);
+  const userHasInput = !formLooksEmpty(vehicle, place, price, form.items[0]?.description ?? "");
+
+  function startSampleDemo() {
+    setError("");
+    setDemoPreview(true);
+    if (!userHasInput) {
+      setVehicle(ILLUSTRATIVE_SAMPLE_VEHICLE);
+      setPlace(ILLUSTRATIVE_SAMPLE_PLACE);
+      setPrice(ILLUSTRATIVE_SAMPLE_PRICE);
+      setForm({
+        ...blankForm,
+        year: 2019,
+        make: "Honda",
+        model: "Accord",
+        zip: "92501",
+        shopName: "Dealership Service Quote",
+        shopType: "dealership",
+        source: "manual",
+        items: [{ description: ILLUSTRATIVE_SAMPLE_REPAIR, parts: 0, labor: 1480, fees: 0 }],
+      });
+    }
+  }
+
+  function leaveSampleDemo() {
+    setDemoPreview(false);
+    if (formMatchesIllustrativeSample(vehicle, place, price, form.items[0]?.description ?? "")) {
+      setVehicle("");
+      setPlace("");
+      setPrice("");
+      setForm(blankForm);
+      setStep(1);
+      return;
+    }
+    setStep(userHasInput ? 2 : 1);
+  }
+
+  useEffect(() => {
+    if (demoStarted.current) return;
+    if (params.get("demo") !== "1") return;
+    demoStarted.current = true;
+    startSampleDemo();
+    // startSampleDemo reads current form state on first mount, which is empty.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
 
   function applyPreset(id: string) {
     const preset = REPAIR_PRESETS.find((item) => item.id === id);
@@ -114,6 +171,10 @@ export function SubmitQuoteClient() {
   }
 
   async function submitQuote() {
+    if (formMatchesIllustrativeSample(vehicle, place, price, form.items[0]?.description ?? "")) {
+      setError("This is an illustrative sample. Enter your own quote to post it for local bids.");
+      return;
+    }
     const parsed = parseVehicleText(vehicle);
     const zip = zipFromCityOrZip(place);
     const amount = Number(price);
@@ -157,6 +218,42 @@ export function SubmitQuoteClient() {
     window.setTimeout(() => setCopied(false), 1600);
   }
 
+  if (demoPreview) {
+    return (
+      <div className="stack">
+        <section className="hero">
+          <p className="eyebrow">See how the scorecard works</p>
+          <h1>
+            Sample dealer
+            <br />
+            <span>quote check.</span>
+          </h1>
+          <p>This preview stays on your phone. It is not saved to the live feed.</p>
+        </section>
+        <section className="card demo-summary">
+          <span className="trust-badge sample-flag">ILLUSTRATIVE SAMPLE</span>
+          <strong>{ILLUSTRATIVE_SAMPLE_VEHICLE}</strong>
+          <p>{ILLUSTRATIVE_SAMPLE_REPAIR}</p>
+          <p className="muted">{ILLUSTRATIVE_SAMPLE_PLACE} · Dealer quote</p>
+          <div className="big-money">{money(1480)}</div>
+        </section>
+        <Scorecard quote={sampleQuote} localPreview />
+        <p className="trust-disclaimer">
+          Informational benchmark based on regional repair data, not a diagnosis or binding quote.
+        </p>
+        <button className="btn btn-hero btn-primary" type="button" onClick={leaveSampleDemo}>
+          Submit Your Own Quote
+        </button>
+        <button className="btn btn-hero btn-ghost" type="button" onClick={leaveSampleDemo}>
+          Back to Quote Form
+        </button>
+        {userHasInput && !formMatchesIllustrativeSample(vehicle, place, price, form.items[0]?.description ?? "") ? (
+          <p className="muted">Your typed quote is still saved on this page.</p>
+        ) : null}
+      </div>
+    );
+  }
+
   if (step === 1) {
     return (
       <div className="stack">
@@ -175,6 +272,10 @@ export function SubmitQuoteClient() {
         <button className="btn btn-hero btn-ghost" type="button" onClick={() => uploadRef.current?.click()}>
           Upload Photo
         </button>
+        <button className="btn btn-hero btn-sample" type="button" onClick={startSampleDemo}>
+          Try a Sample Quote
+        </button>
+        <p className="muted sample-help">See a Riverside brake quote scorecard first. Nothing is posted unless you submit your own quote.</p>
         <input ref={cameraRef} className="hidden-input" type="file" accept="image/*" capture="environment" onChange={(event) => onPhoto(event.target.files?.[0])} />
         <input ref={uploadRef} className="hidden-input" type="file" accept="image/*" onChange={(event) => onPhoto(event.target.files?.[0])} />
         {photoPreview ? <img className="preview-photo" src={photoPreview} alt="Quote preview" /> : null}
@@ -207,6 +308,9 @@ export function SubmitQuoteClient() {
           </h1>
           <p>Next: get your live tracking link so shops can bid.</p>
         </section>
+        <button className="btn btn-hero btn-sample" type="button" onClick={startSampleDemo}>
+          Try a Sample Quote
+        </button>
         <section className="card">
           {photoPreview ? <img className="preview-photo" src={photoPreview} alt="Quote preview" /> : null}
           {form.items[0]?.description ? <p className="repair-name">{form.items[0].description}</p> : null}

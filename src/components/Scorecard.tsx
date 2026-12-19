@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { money, vehicleLabel } from "@/lib/format";
+import { marketRegionForZip } from "@/lib/regions";
 import { aboveFairPct, letterGrade } from "@/lib/scorecard";
 import type { StoredQuote } from "@/lib/types";
 
@@ -26,13 +27,17 @@ function useCountUp(value: number): number {
 export function Scorecard({
   quote,
   onBeatPrice,
+  localPreview = false,
 }: {
   quote: StoredQuote;
   onBeatPrice?: () => void;
+  localPreview?: boolean;
 }) {
   const { tx } = useLang();
   const { analysis } = quote;
   const vehicle = vehicleLabel(quote.year, quote.make, quote.model);
+  const market = marketRegionForZip(quote.zip);
+  const regionLabel = market === "Southern California" ? analysis.regionName : market;
   const grade = letterGrade(analysis);
   const pct = Math.round(aboveFairPct(analysis) * 100);
   const overcharge = useCountUp(analysis.estimatedOvercharge);
@@ -41,6 +46,7 @@ export function Scorecard({
   const asks = (analysis.ruleHits ?? []).filter((hit) => hit.advisory).slice(0, 4);
 
   useEffect(() => {
+    if (localPreview) return;
     const key = `qc_view_${quote.id}`;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, "1");
@@ -49,7 +55,7 @@ export function Scorecard({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ event: "scorecard_viewed", quoteId: quote.id }),
     }).catch(() => undefined);
-  }, [quote.id]);
+  }, [localPreview, quote.id]);
 
   async function copyScript() {
     await navigator.clipboard.writeText(analysis.pushbackScript);
@@ -58,7 +64,8 @@ export function Scorecard({
   return (
     <section className="stack">
       <div className="badge-row">
-        {quote.source === "sample" ? <span className="trust-badge">Sample</span> : null}
+        {!localPreview && quote.source === "sample" ? <span className="trust-badge sample-flag">Sample</span> : null}
+        {localPreview ? <span className="trust-badge sample-flag">ILLUSTRATIVE SAMPLE</span> : null}
         <span className="trust-badge">{tx("zeroFee")}</span>
         <span className="trust-badge">{tx("zeroFeeDetail")}</span>
       </div>
@@ -73,7 +80,7 @@ export function Scorecard({
           </div>
         </div>
         <div className="muted">
-          {vehicle} · ZIP {quote.zip} · {analysis.regionName}
+          {vehicle} · ZIP {quote.zip} · {regionLabel}
         </div>
         <div className="muted">{tx("overchargedBy")}</div>
         <div className="big-money" style={{ color: analysis.verdict === "Fair" ? "var(--green)" : "var(--red)" }}>
@@ -169,9 +176,11 @@ export function Scorecard({
           <button className="btn btn-ghost" type="button" onClick={copyScript}>
             Copy script
           </button>
-          <Link className="btn btn-ghost" href={`/share/${quote.id}`} style={{ textAlign: "center" }}>
-            {tx("shareScorecard")}
-          </Link>
+          {localPreview ? null : (
+            <Link className="btn btn-ghost" href={`/share/${quote.id}`} style={{ textAlign: "center" }}>
+              {tx("shareScorecard")}
+            </Link>
+          )}
         </div>
         <p className="muted" style={{ fontSize: 12, marginBottom: 0 }}>
           {analysis.disclaimer}

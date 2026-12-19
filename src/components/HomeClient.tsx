@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { StepGuide } from "@/components/StepGuide";
+import { TrustHighlights } from "@/components/TrustHighlights";
 
 export function HomeClient() {
   const params = useSearchParams();
@@ -33,9 +34,14 @@ export function HomeClient() {
       <Link className="btn btn-hero btn-primary" href="/submit">
         Submit a Repair Quote
       </Link>
+      <Link className="btn btn-hero btn-ghost" href="/submit?demo=1">
+        Try a Sample Quote
+      </Link>
       <Link className="btn btn-hero btn-shop" href="/shops">
         For Repair Shops
       </Link>
+
+      <TrustHighlights />
 
       <StepGuide
         title="How It Works — Step by Step"

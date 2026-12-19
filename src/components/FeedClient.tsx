@@ -22,8 +22,8 @@ export function FeedClient() {
         const feed = await feedRes.json();
         const open = await jobsRes.json();
         if (!feedRes.ok) throw new Error(feed.error || "Could not load feed");
-        setItems(feed.items ?? []);
-        setJobs(open.jobs ?? []);
+        setItems((feed.items ?? []).filter((item: FeedItem) => !item.isSample));
+        setJobs((open.jobs ?? []).filter((job: JobDetail) => job.quote.source !== "sample"));
         setError("");
       })
       .catch((err: unknown) => {

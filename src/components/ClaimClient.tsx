@@ -74,7 +74,7 @@ export function ClaimClient() {
           <br />
           <span>shop.</span>
         </h1>
-        <p>Find your listing, or create a new shop profile.</p>
+        <p>Find your listing, or create a new shop profile. IE and OC shops can claim a profile and bid with zero listing or monthly fees during launch.</p>
       </section>
 
       <Link className="btn btn-hero btn-shop" href="/signup?role=mechanic&next=/pro/dashboard">
