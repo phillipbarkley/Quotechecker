@@ -192,6 +192,7 @@ export function JobRoom({ jobId }: { jobId: string }) {
             Save {money(job.quote.total - accepted.price)} — {Math.round(((job.quote.total - accepted.price) / job.quote.total) * 100)}% below the original quote.
           </p>
           <p>{tx("payDirect")}</p>
+          <p className="muted">You pay the shop directly. Final pricing requires an in-person inspection and the shop's written estimate before work begins.</p>
           {accepted.phone ? <p>Shop contact: {accepted.phone}</p> : <p className="muted">Shop contact appears after you accept.</p>}
           <div className="compare-grid">
             <div>
@@ -253,6 +254,7 @@ export function JobRoom({ jobId }: { jobId: string }) {
                 ))}
                 {bid.priceLock ? <span className="trust-badge">{tx("priceLock")}</span> : null}
                 {bid.barVerified ? <span className="trust-badge">{tx("barVerified")}</span> : null}
+                {bid.isSample ? <span className="trust-badge">Sample</span> : null}
               </div>
               <div className="muted">
                 {bid.mechanicUserId ? <Link href={`/mechanics/${bid.mechanicUserId}`}>{bid.shopName}</Link> : bid.shopName} ·{" "}
@@ -292,9 +294,14 @@ export function JobRoom({ jobId }: { jobId: string }) {
                 </p>
               )}
               {job.status === "open" ? (
-                <button className="btn btn-primary" type="button" disabled={Boolean(busyId)} onClick={() => accept(bid.id)} style={{ marginTop: 10 }}>
-                  {busyId === bid.id ? "Accepting…" : tx("acceptBid")}
-                </button>
+                <>
+                  <p className="muted" style={{ fontSize: 12 }}>
+                    You pay the shop directly. Final pricing requires an in-person inspection and the shop&apos;s written estimate before work begins.
+                  </p>
+                  <button className="btn btn-primary" type="button" disabled={Boolean(busyId)} onClick={() => accept(bid.id)} style={{ marginTop: 10 }}>
+                    {busyId === bid.id ? "Accepting…" : tx("acceptBid")}
+                  </button>
+                </>
               ) : isAccepted ? (
                 <p className="success">
                   Accepted

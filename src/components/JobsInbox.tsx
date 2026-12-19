@@ -46,7 +46,10 @@ export function JobsInbox() {
       ) : (
         jobs.map((job) => (
           <Link className="card" href={`/job/${job.id}`} key={job.id} style={{ display: "block" }}>
-            <p className="section-label">{job.status}</p>
+            <p className="section-label">
+              {job.quote.source === "sample" ? "Sample · " : ""}
+              {job.status}
+            </p>
             <strong>{vehicleLabel(job.quote.year, job.quote.make, job.quote.model)}</strong>
             <p className="muted">
               Dealer {money(job.quote.total)} · {job.bids.length} bids · {job.messages.length} messages

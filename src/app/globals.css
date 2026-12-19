@@ -438,6 +438,52 @@ textarea:focus {
   margin-top: 16px;
 }
 
+.site-footer {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.site-footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.legal-page h1,
+.legal-page h2 {
+  margin: 0 0 10px;
+}
+
+.legal-page h2 {
+  margin-top: 22px;
+  font-size: 20px;
+}
+
+.legal-page p,
+.legal-page li {
+  line-height: 1.55;
+}
+
+.legal-page ul {
+  padding-left: 18px;
+}
+
+.legal-page a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.legal-note {
+  background: rgba(255, 176, 32, 0.12);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--text);
+}
+
 .badge-row {
   display: flex;
   flex-wrap: wrap;
@@ -830,6 +876,23 @@ textarea:focus {
 .story-watermark {
   color: #8b97ab !important;
   font-size: 10px !important;
+  line-height: 1.35;
+}
+
+@media (max-width: 430px) {
+  .story-card {
+    aspect-ratio: auto;
+    overflow: visible;
+  }
+
+  .story-verdict-top,
+  .story-verdict-bottom {
+    font-size: 44px;
+  }
+
+  .story-over-amt {
+    font-size: 32px;
+  }
 }
 
 .table-wrap {

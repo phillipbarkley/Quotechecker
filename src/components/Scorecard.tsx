@@ -58,6 +58,7 @@ export function Scorecard({
   return (
     <section className="stack">
       <div className="badge-row">
+        {quote.source === "sample" ? <span className="trust-badge">Sample</span> : null}
         <span className="trust-badge">{tx("zeroFee")}</span>
         <span className="trust-badge">{tx("zeroFeeDetail")}</span>
       </div>
@@ -174,6 +175,9 @@ export function Scorecard({
         </div>
         <p className="muted" style={{ fontSize: 12, marginBottom: 0 }}>
           {analysis.disclaimer}
+        </p>
+        <p className="muted" style={{ fontSize: 12, marginBottom: 0 }}>
+          Informational benchmark based on regional repair data—not a diagnosis, binding quote, or claim of shop wrongdoing.
         </p>
       </div>
 

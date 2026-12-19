@@ -47,6 +47,10 @@ export function AppShell({
       </header>
       {children}
       <Disclaimer />
+      <footer className="site-footer">
+        <Link href="/terms">Terms</Link>
+        <Link href="/privacy">Privacy</Link>
+      </footer>
       {hideNav ? null : <BottomNav />}
     </div>
   );

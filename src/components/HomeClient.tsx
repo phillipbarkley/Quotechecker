@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Scorecard } from "@/components/Scorecard";
 import { useLang } from "@/components/LanguageProvider";
 import { money, quoteTotal } from "@/lib/format";
-import { SAMPLE_QUOTES } from "@/lib/samples";
-import type { LineItem, QuoteInput, StoredQuote } from "@/lib/types";
+import type { LineItem, QuoteInput, SampleQuote, StoredQuote } from "@/lib/types";
 
 const emptyItem = (): LineItem => ({ description: "", parts: 0, labor: 0, fees: 0 });
 
@@ -38,6 +37,7 @@ export function HomeClient() {
   const [scanStep, setScanStep] = useState("");
   const [error, setError] = useState("");
   const [quote, setQuote] = useState<StoredQuote | null>(null);
+  const [samples, setSamples] = useState<SampleQuote[]>([]);
   const [beatOpen, setBeatOpen] = useState(false);
   const [jobZip, setJobZip] = useState("");
   const [signedIn, setSignedIn] = useState(false);
@@ -54,6 +54,10 @@ export function HomeClient() {
       .then((data) => setSignedIn(Boolean(data.user)))
       .catch(() => setSignedIn(false));
     fetch("/api/referrals").catch(() => undefined);
+    fetch("/api/samples")
+      .then((res) => res.json())
+      .then((data) => setSamples(data.samples ?? []))
+      .catch(() => setSamples([]));
     const ref = params.get("ref");
     if (ref) {
       fetch("/api/referrals/track", {
@@ -326,7 +330,7 @@ export function HomeClient() {
       <section className="card">
         <p className="section-label">{tx("sampleQuotes")}</p>
         <div className="sample-scroll">
-          {SAMPLE_QUOTES.map((sample) => (
+          {samples.map((sample) => (
             <button
               className="sample-card"
               type="button"
@@ -337,7 +341,7 @@ export function HomeClient() {
               <strong>{sample.title}</strong>
               <div className="muted">{sample.blurb}</div>
               <div className="sample-price">{money(sample.total)}</div>
-              <div className="muted">Dealership sample · ZIP {sample.zip}</div>
+              <div className="muted">Sample · {sample.shopName} · ZIP {sample.zip}</div>
             </button>
           ))}
         </div>

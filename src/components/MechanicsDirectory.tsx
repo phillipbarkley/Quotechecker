@@ -24,15 +24,16 @@ export function MechanicsDirectory() {
           <br />
           <span>mechanics.</span>
         </h1>
-        <p>Public shop profiles with ratings, specialties, and verified savings.</p>
+        <p>Vetted Inland Empire and Orange County shops and mobile mechanics, with ratings and specialties.</p>
       </section>
       {mechanics.map((mechanic) => (
         <Link className="card" href={`/mechanics/${mechanic.userId}`} key={mechanic.userId} style={{ display: "block" }}>
           <p className="section-label">{BADGE[mechanic.badge]}</p>
           <strong>{mechanic.shopName}</strong>
           <p className="muted">
-            {mechanic.city} · {mechanic.ratingAvg || "New"} stars · {mechanic.completedJobs} jobs · avg savings{" "}
-            {money(mechanic.avgSavings)}
+            {mechanic.city} · {mechanic.ratingAvg || "New"} stars
+            {mechanic.reviewCount ? ` · ${mechanic.reviewCount} reviews` : ""}
+            {mechanic.completedJobs ? ` · ${mechanic.completedJobs} jobs · avg savings ${money(mechanic.avgSavings)}` : ""}
           </p>
         </Link>
       ))}

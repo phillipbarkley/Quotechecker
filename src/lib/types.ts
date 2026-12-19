@@ -177,6 +177,7 @@ export type Bid = {
   laborHours: number;
   barArd: string;
   barVerified: boolean;
+  isSample?: boolean;
 };
 
 export type Job = {
@@ -254,6 +255,7 @@ export type FeedItem = {
   junkFees?: string[];
   quoteId?: string;
   mechanicName?: string;
+  isSample?: boolean;
 };
 
 export type FeedStats = {

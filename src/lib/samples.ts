@@ -1,64 +1,48 @@
+import seed from "../data/seed-data.json";
 import { quoteTotal } from "./format";
-import type { SampleQuote } from "./types";
+import type { LineItem, SampleQuote, ShopType } from "./types";
 
-export const SAMPLE_QUOTES: SampleQuote[] = [
-  {
-    id: "civic-brakes",
-    title: "2020 Honda Civic",
-    blurb: "Front & rear brakes and rotors",
-    year: 2020,
-    make: "Honda",
-    model: "Civic",
-    zip: "92801",
-    shopName: "Pacific Honda Service",
-    shopType: "dealership",
+type SeedLine = { label: string; amount_usd: number };
+type SeedQuote = {
+  id: string;
+  source_label: string;
+  source_type: string;
+  job: string;
+  vehicle: { year: number; make: string; model: string };
+  zip: string;
+  quoted_price_usd: number;
+  line_items: SeedLine[];
+};
+
+function toLineItem(item: SeedLine): LineItem {
+  const label = item.label.toLowerCase();
+  if (label.includes("labor") || label.includes("diagnostic")) {
+    return { description: item.label, parts: 0, labor: item.amount_usd, fees: 0 };
+  }
+  if (["supplies", "fee", "hazmat", "flush", "fluid exchange", "environmental", "miscellaneous"].some((key) => label.includes(key))) {
+    return { description: item.label, parts: 0, labor: 0, fees: item.amount_usd };
+  }
+  return { description: item.label, parts: item.amount_usd, labor: 0, fees: 0 };
+}
+
+export const SAMPLE_QUOTES: SampleQuote[] = (seed.demo_quotes as SeedQuote[]).map((quote) => {
+  const items = quote.line_items.map(toLineItem);
+  const shopType: ShopType = quote.source_type === "dealership" ? "dealership" : "independent";
+  return {
+    id: quote.id,
+    title: `${quote.vehicle.year} ${quote.vehicle.make} ${quote.vehicle.model}`,
+    blurb: quote.job,
+    year: quote.vehicle.year,
+    make: quote.vehicle.make,
+    model: quote.vehicle.model,
+    zip: quote.zip,
+    shopName: quote.source_label,
+    shopType,
     source: "sample",
-    items: [
-      { description: "Front brakes and rotors", parts: 445, labor: 295, fees: 0 },
-      { description: "Rear brakes and rotors", parts: 395, labor: 255, fees: 0 },
-      { description: "Shop supplies", parts: 0, labor: 0, fees: 55 },
-      { description: "Environmental / hazmat fee", parts: 0, labor: 0, fees: 35 },
-    ],
-    total: 1480,
-  },
-  {
-    id: "c300-belt",
-    title: "2013 Mercedes C300",
-    blurb: "Serpentine belt and tensioner",
-    year: 2013,
-    make: "Mercedes-Benz",
-    model: "C300",
-    zip: "92618",
-    shopName: "Mercedes-Benz of Irvine",
-    shopType: "dealership",
-    source: "sample",
-    items: [
-      { description: "Serpentine belt", parts: 210, labor: 180, fees: 0 },
-      { description: "Belt tensioner", parts: 340, labor: 285, fees: 0 },
-      { description: "Shop supplies", parts: 0, labor: 0, fees: 75 },
-      { description: "Diagnostic fee", parts: 0, labor: 100, fees: 0 },
-    ],
-    total: 1190,
-  },
-  {
-    id: "camry-alternator",
-    title: "2019 Toyota Camry",
-    blurb: "Alternator replacement",
-    year: 2019,
-    make: "Toyota",
-    model: "Camry",
-    zip: "91761",
-    shopName: "Toyota of Ontario",
-    shopType: "dealership",
-    source: "sample",
-    items: [
-      { description: "Alternator replacement", parts: 695, labor: 465, fees: 0 },
-      { description: "Shop supplies", parts: 0, labor: 0, fees: 70 },
-      { description: "Electrical diagnostic", parts: 0, labor: 110, fees: 0 },
-    ],
-    total: 1340,
-  },
-];
+    items,
+    total: quote.quoted_price_usd,
+  };
+});
 
 for (const sample of SAMPLE_QUOTES) {
   const computed = quoteTotal(sample.items);

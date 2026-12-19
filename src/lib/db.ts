@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
 import { analyzeQuote } from "./pricing";
-import { SAMPLE_QUOTES } from "./samples";
+import { seedSupplyNetwork } from "./seed-supply";
 import { quoteTotal } from "./format";
 import { hashPassword, initialsFor } from "./password";
 import { addDaysIso, planById, referralPerks } from "./billing";
@@ -39,7 +39,7 @@ import type {
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "quotechecker.db");
-const SCHEMA_VERSION = "5";
+const SCHEMA_VERSION = "6";
 
 type QuoteRow = {
   id: string;
@@ -98,6 +98,7 @@ type BidRow = {
   labor_hours: number;
   bar_ard: string;
   bar_verified: number;
+  is_sample?: number;
 };
 
 type UserRow = {
@@ -200,6 +201,7 @@ function mapBid(row: BidRow): Bid {
     laborHours: row.labor_hours ?? 0,
     barArd: row.bar_ard ?? "",
     barVerified: Boolean(row.bar_verified),
+    isSample: Boolean(row.is_sample),
   };
 }
 
@@ -430,6 +432,7 @@ function migrate(database: Database.Database): void {
       labor_hours REAL NOT NULL DEFAULT 0,
       bar_ard TEXT NOT NULL DEFAULT '',
       bar_verified INTEGER NOT NULL DEFAULT 0,
+      is_sample INTEGER NOT NULL DEFAULT 0,
       FOREIGN KEY (job_id) REFERENCES jobs(id)
     );
     CREATE TABLE messages (
@@ -623,45 +626,12 @@ function seed(database: Database.Database): void {
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
   );
   for (const shopId of ["user_chris", "user_priya", "user_devon"]) {
-    insertCredit.run(`cred_${shopId}`, shopId, 10, "Free Founding Beta credits", "founding_beta", creditExpiry, created);
+    insertCredit.run(`cred_${shopId}`, shopId, 10, "Demo shop bid credits", "starter_5", creditExpiry, created);
+    database.prepare("UPDATE mechanic_profiles SET plan_id = 'starter_5' WHERE user_id = ?").run(shopId);
   }
 
-  const civic = SAMPLE_QUOTES[0];
-  const camry = SAMPLE_QUOTES[2];
-  const mercedes = SAMPLE_QUOTES[1];
+  seedSupplyNetwork(database, created);
 
-  const civicQuote: StoredQuote = {
-    id: "quote_demo_civic",
-    createdAt: created,
-    userId: "user_maya",
-    vehicleId: "veh_civic",
-    year: civic.year,
-    make: civic.make,
-    model: civic.model,
-    zip: civic.zip,
-    shopName: civic.shopName ?? "",
-    shopType: "dealership",
-    source: "sample",
-    items: civic.items,
-    total: civic.total,
-    analysis: analyzeQuote(civic),
-  };
-  const camryQuote: StoredQuote = {
-    id: "quote_demo_camry",
-    createdAt: created,
-    userId: "user_luis",
-    vehicleId: "veh_camry",
-    year: camry.year,
-    make: camry.make,
-    model: camry.model,
-    zip: camry.zip,
-    shopName: camry.shopName ?? "",
-    shopType: "dealership",
-    source: "sample",
-    items: camry.items,
-    total: camry.total,
-    analysis: analyzeQuote(camry),
-  };
   const doneQuote: StoredQuote = {
     id: "quote_demo_done",
     createdAt: "2026-10-18T16:00:00.000Z",
@@ -671,9 +641,9 @@ function seed(database: Database.Database): void {
     make: "Honda",
     model: "Civic",
     zip: "92801",
-    shopName: "Pacific Honda Service",
+    shopName: "Dealership Service Quote (Sample)",
     shopType: "dealership",
-    source: "manual",
+    source: "sample",
     items: [{ description: "Front brakes and rotors", parts: 390, labor: 280, fees: 45 }],
     total: 715,
     analysis: analyzeQuote({
@@ -684,34 +654,13 @@ function seed(database: Database.Database): void {
       items: [{ description: "Front brakes and rotors", parts: 390, labor: 280, fees: 45 }],
     }),
   };
-  const mercedesQuote: StoredQuote = {
-    id: "quote_demo_c300",
-    createdAt: "2026-12-12T19:20:00.000Z",
-    userId: null,
-    vehicleId: null,
-    year: mercedes.year,
-    make: mercedes.make,
-    model: mercedes.model,
-    zip: mercedes.zip,
-    shopName: mercedes.shopName ?? "",
-    shopType: "dealership",
-    source: "sample",
-    items: mercedes.items,
-    total: mercedes.total,
-    analysis: analyzeQuote(mercedes),
-  };
 
-  insertQuote(database, civicQuote);
-  insertQuote(database, camryQuote);
   insertQuote(database, doneQuote);
-  insertQuote(database, mercedesQuote);
 
   const insertJob = database.prepare(
     `INSERT INTO jobs (id, quote_id, user_id, vehicle_id, driver_first_name, contact, zip, status, created_at, accepted_bid_id, completed_at, appointment_slot, appointment_place)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
-  insertJob.run("job_demo_civic", civicQuote.id, "user_maya", "veh_civic", "Maya", "maya@quotechecker.app", civic.zip, "open", created, null, null, "", "");
-  insertJob.run("job_demo_camry", camryQuote.id, "user_luis", "veh_camry", "Luis", "luis@quotechecker.app", camry.zip, "open", created, null, null, "", "");
   insertJob.run(
     "job_demo_done",
     doneQuote.id,
@@ -731,13 +680,10 @@ function seed(database: Database.Database): void {
   const insertBid = database.prepare(
     `INSERT INTO bids (
       id, job_id, mechanic_user_id, mechanic_name, shop_name, phone, price, service_type, availability, warranty, notes, created_at,
-      rating, review_count, distance_miles, is_mobile, best_value_score, template_used, price_lock, parts_tier, labor_hours, bar_ard, bar_verified
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      rating, review_count, distance_miles, is_mobile, best_value_score, template_used, price_lock, parts_tier, labor_hours, bar_ard, bar_verified, is_sample
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
-  insertBid.run("bid_demo_civic_1", "job_demo_civic", "user_chris", "Chris Alvarez", "Anaheim Independent Auto", "7145550142", 790, "shop", "Tomorrow morning", "12 months / 12k miles", "OEM-equivalent rotors and ceramic pads. Price includes tax.", created, 4.9, 1, 2.4, 0, 91, "brake-job-pro", 1, "OEM-equivalent", 3.6, "ARD278441", 1);
-  insertBid.run("bid_demo_civic_2", "job_demo_civic", "user_priya", "Priya Shah", "OC Mobile Brake Co.", "9495550188", 845, "mobile", "Today after 3pm", "6 months / 6k miles", "We come to your driveway in Anaheim or nearby OC. Pads, rotors, and labor included.", created, 4.7, 0, 0, 1, 88, "mobile-driveway", 1, "OEM-equivalent", 3.4, "ARD301882", 1);
-  insertBid.run("bid_demo_camry_1", "job_demo_camry", "user_devon", "Devon Brooks", "Inland Empire Auto Electric", "9095550164", 680, "shop", "Monday 8am", "24 months", "New alternator, belt inspection, and charging-system test.", created, 4.8, 0, 3.1, 0, 86, "alternator-battery", 1, "OEM-spec", 1.5, "ARD265190", 1);
-  insertBid.run("bid_demo_done", "job_demo_done", "user_chris", "Chris Alvarez", "Anaheim Independent Auto", "7145550142", 420, "shop", "Completed", "12 months / 12k miles", "Front pads and rotors finished.", "2026-10-18T17:00:00.000Z", 4.9, 1, 2.4, 0, 90, "brake-job-pro", 1, "OEM-equivalent", 1.8, "ARD278441", 1);
+  insertBid.run("bid_demo_done", "job_demo_done", "user_chris", "Chris Alvarez", "Anaheim Independent Auto", "7145550142", 420, "shop", "Completed", "12 months / 12k miles", "Sample bid. Front pads and rotors finished.", "2026-10-18T17:00:00.000Z", 4.9, 1, 2.4, 0, 90, "brake-job-pro", 1, "OEM-equivalent", 1.8, "ARD278441", 1, 1);
 
   database
     .prepare(
@@ -750,23 +696,17 @@ function seed(database: Database.Database): void {
     `INSERT INTO funnel_events (id, event, session_id, referral_code, quote_id, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
   );
-  insertFunnel.run("funnel_1", "scorecard_viewed", "seed_maya", "QC-MAYA", "quote_demo_civic", created);
-  insertFunnel.run("funnel_2", "scorecard_shared", "seed_maya", "QC-MAYA", "quote_demo_civic", created);
+  insertFunnel.run("funnel_1", "scorecard_viewed", "seed_maya", "QC-MAYA", "demo_quote_01", created);
+  insertFunnel.run("funnel_2", "scorecard_shared", "seed_maya", "QC-MAYA", "demo_quote_01", created);
   insertFunnel.run("funnel_3", "referral_opened", "seed_friend", "QC-MAYA", "", created);
-  insertFunnel.run("funnel_4", "referred_scan_completed", "seed_friend", "QC-MAYA", "quote_demo_camry", created);
+  insertFunnel.run("funnel_4", "referred_scan_completed", "seed_friend", "QC-MAYA", "demo_quote_02", created);
 
   database
     .prepare(
       `INSERT INTO messages (id, job_id, bid_id, sender_user_id, sender_name, body, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run("msg_demo_1", "job_demo_civic", "bid_demo_civic_1", "user_maya", "Maya Chen", "Can you do ceramic pads and keep the price under $800?", created);
-  database
-    .prepare(
-      `INSERT INTO messages (id, job_id, bid_id, sender_user_id, sender_name, body, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run("msg_demo_2", "job_demo_civic", "bid_demo_civic_1", "user_chris", "Chris Alvarez", "Yes. $790 includes ceramic pads, rotors, tax, and a 12-month warranty.", created);
+    .run("msg_demo_1", "job_demo_quote_01", "bid_demo_quote_01_shop_019", "user_maya", "Maya Chen", "Sample question: can you confirm ceramic pads are included?", created);
 
   database
     .prepare(
@@ -988,7 +928,7 @@ export function updateMechanicProfile(userId: string, patch: Partial<MechanicPro
 }
 
 export function listMechanics(): MechanicPublic[] {
-  const rows = getDb().prepare("SELECT * FROM mechanic_profiles ORDER BY rating_avg DESC, completed_jobs DESC").all() as Array<
+  const rows = getDb().prepare("SELECT * FROM mechanic_profiles ORDER BY rating_avg DESC, review_count DESC, completed_jobs DESC").all() as Array<
     Parameters<typeof mapProfile>[0]
   >;
   return rows.map((row) => getMechanicPublic(row.user_id)!).filter(Boolean);
@@ -1322,6 +1262,7 @@ export function addBid(input: {
       laborHours: input.laborHours ?? 0,
       barArd: (input.barArd || profile?.barArd || "").trim(),
       barVerified: Boolean((input.barArd || profile?.barArd || "").trim()),
+      isSample: false,
     },
     quote?.total ?? input.price,
     job.zip,
@@ -1330,15 +1271,16 @@ export function addBid(input: {
     .prepare(
       `INSERT INTO bids (
         id, job_id, mechanic_user_id, mechanic_name, shop_name, phone, price, service_type, availability, warranty, notes, created_at,
-        rating, review_count, distance_miles, is_mobile, best_value_score, template_used, price_lock, parts_tier, labor_hours, bar_ard, bar_verified
+        rating, review_count, distance_miles, is_mobile, best_value_score, template_used, price_lock, parts_tier, labor_hours, bar_ard, bar_verified, is_sample
       ) VALUES (@id, @jobId, @mechanicUserId, @mechanicName, @shopName, @phone, @price, @serviceType, @availability, @warranty, @notes, @createdAt,
-        @rating, @reviewCount, @distanceMiles, @isMobileInt, @bestValueScore, @templateUsed, @priceLockInt, @partsTier, @laborHours, @barArd, @barVerifiedInt)`,
+        @rating, @reviewCount, @distanceMiles, @isMobileInt, @bestValueScore, @templateUsed, @priceLockInt, @partsTier, @laborHours, @barArd, @barVerifiedInt, @isSampleInt)`,
     )
     .run({
       ...bid,
       isMobileInt: bid.isMobile ? 1 : 0,
       priceLockInt: 1,
       barVerifiedInt: bid.barVerified ? 1 : 0,
+      isSampleInt: bid.isSample ? 1 : 0,
     });
   if (input.mechanicUserId) consumeShopBidCredit(input.mechanicUserId);
   return bid;
@@ -1597,7 +1539,8 @@ export function listFeed(filters?: { repairType?: string; region?: string; sort?
       savedPct: winning && quote.total > 0 ? Math.round(((quote.total - winning.price) / quote.total) * 100) : Math.round(quote.analysis.overchargePct * 100),
       junkFees,
       quoteId: quote.id,
-      mechanicName: winning?.shopName,
+      mechanicName: quote.source === "sample" ? undefined : winning?.shopName,
+      isSample: quote.source === "sample",
     };
   });
 

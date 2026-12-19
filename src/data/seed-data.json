@@ -1,0 +1,2722 @@
+{
+  "schema_version": "1.0.0",
+  "product": "QuoteChecker",
+  "generated": "2026-12-18",
+  "description": "Seed data for the QuoteChecker app: vetted IE/OC shops, repair benchmark summary, and sample demo quotes.",
+  "sources": {
+    "shops_csv": "/cursor/stores/store-d686751c-8a7d-4560-a8f5-0e842295a454/bmq_ie_oc_supply_network.csv",
+    "benchmarks_json": "/workspace/quotechecker/repair-benchmarks.json"
+  },
+  "counts": {
+    "shops": 36,
+    "benchmark_repairs": 25,
+    "demo_quotes": 8
+  },
+  "demo_data_notice": "Every demo quote and sample bid is fictional and marked is_sample: true. Quote sources use generic labels only; never show a real shop name as the source of an overcharged quote or on a share card.",
+  "shops": [
+    {
+      "id": "shop_001",
+      "name": "Chief Mobile Mechanic",
+      "type": "Mobile Mechanic",
+      "region": "Orange County",
+      "city": "Fullerton",
+      "rating": 4.9,
+      "review_count": 475,
+      "specialties": "Mobile diagnostics, brakes, battery, steering & suspension, tires; mobile + shop",
+      "phone": "(714) 273-0840",
+      "website": null,
+      "address": "1401 Peckham St, Fullerton, CA 92833 (mobile; comes to you)",
+      "zip": "92833",
+      "is_mobile": true,
+      "priority": "Tier 1",
+      "fit_note": "Largest-volume OC mobile mechanic found (4.9 on 475 Google reviews), ideal anchor for OC mobile jobs."
+    },
+    {
+      "id": "shop_002",
+      "name": "Héctor's Mobile Mechanic",
+      "type": "Mobile Mechanic",
+      "region": "Orange County",
+      "city": "Santa Ana",
+      "rating": 4.8,
+      "review_count": 194,
+      "specialties": "Mobile engine diagnostics, brakes, electrical, battery, A/C, transmission",
+      "phone": "(949) 686-7942",
+      "website": null,
+      "address": "2537 W McFadden Ave, Santa Ana, CA 92704 (mobile)",
+      "zip": "92704",
+      "is_mobile": true,
+      "priority": "Tier 1",
+      "fit_note": "High-volume Santa Ana mobile operator with strong honest-pricing mentions in reviews."
+    },
+    {
+      "id": "shop_003",
+      "name": "Laoretti's Mobile Mechanic",
+      "type": "Mobile Mechanic",
+      "region": "Orange County",
+      "city": "Anaheim",
+      "rating": 4.6,
+      "review_count": 195,
+      "specialties": "Mobile diagnostics, brakes, electrical, exhaust, A/C, transmission; 24/7 support",
+      "phone": "(714) 499-0764",
+      "website": "https://www.laorettismechanicservices.com/",
+      "address": "138 S Westchester Dr, Anaheim, CA 92804 (mobile)",
+      "zip": "92804",
+      "is_mobile": true,
+      "priority": "Tier 2",
+      "fit_note": "Established Anaheim mobile mechanic with solid review volume; rating just above the 4.5 bar."
+    },
+    {
+      "id": "shop_004",
+      "name": "EZ-Brakes: Mobile Brake Service",
+      "type": "Mobile Mechanic",
+      "region": "Orange County",
+      "city": "Irvine",
+      "rating": 5.0,
+      "review_count": 659,
+      "specialties": "Mobile brake pad/rotor replacement, brake fluid, battery & tire service across OC",
+      "phone": "(833) 392-7253",
+      "website": "https://www.ez-brakes.com/",
+      "address": "33 Emerald, Irvine, CA 92614 (mobile; serves Orange County)",
+      "zip": "92614",
+      "is_mobile": true,
+      "priority": "Tier 1",
+      "fit_note": "Perfect-rated, high-volume OC mobile brake specialist; strong fit for brake-quote comparisons."
+    },
+    {
+      "id": "shop_005",
+      "name": "Santa Ana Mobile Mechanic",
+      "type": "Mobile Mechanic",
+      "region": "Orange County",
+      "city": "Santa Ana",
+      "rating": 4.9,
+      "review_count": 44,
+      "specialties": "Mobile diagnostics, brakes, electrical, engine repair, A/C, pre-purchase inspection",
+      "phone": "(714) 415-2656",
+      "website": "https://santaanamobilemechanic.com/",
+      "address": "917 W Chestnut Ave, Santa Ana, CA 92703 (mobile)",
+      "zip": "92703",
+      "is_mobile": true,
+      "priority": "Tier 2",
+      "fit_note": "Well-rated Santa Ana mobile option with a working website; smaller review base."
+    },
+    {
+      "id": "shop_006",
+      "name": "Autoscope Mobile Auto Repair",
+      "type": "Mobile Mechanic",
+      "region": "Inland Empire",
+      "city": "Redlands",
+      "rating": 4.8,
+      "review_count": 158,
+      "specialties": "Mobile repairs & maintenance, diagnostics, brakes, electrical, transmission, alignment; 12-mo/12k-mi warranty",
+      "phone": "(909) 798-0545",
+      "website": "https://redlandsautoscope.com/",
+      "address": "Mobile service area: Redlands / San Bernardino, CA (no street address listed)",
+      "zip": null,
+      "is_mobile": true,
+      "priority": "Tier 1",
+      "fit_note": "Highest-volume IE mobile mechanic in the set, with certified mechanics and a written warranty."
+    },
+    {
+      "id": "shop_007",
+      "name": "Asap Mobile Auto Repair",
+      "type": "Mobile Mechanic",
+      "region": "Inland Empire",
+      "city": "Temecula",
+      "rating": 4.8,
+      "review_count": 125,
+      "specialties": "24/7 mobile repair, diagnostics, brakes, battery, A/C, roadside assistance",
+      "phone": "(951) 225-8030",
+      "website": "https://premium-roadside-hub.lovable.app/",
+      "address": "43114 Black Deer Loop E, Temecula, CA 92590 (mobile)",
+      "zip": "92590",
+      "is_mobile": true,
+      "priority": "Tier 1",
+      "fit_note": "Round-the-clock Temecula mobile coverage with strong review volume."
+    },
+    {
+      "id": "shop_008",
+      "name": "AJS Mobile Auto Repair LLC",
+      "type": "Mobile Mechanic",
+      "region": "Inland Empire",
+      "city": "Murrieta",
+      "rating": 5.0,
+      "review_count": 97,
+      "specialties": "Mobile diagnostics, brakes, A/C, coolant leaks, engine work; mobile + shop",
+      "phone": "(951) 942-8154",
+      "website": "https://ajsmobileautorepair.com/",
+      "address": "39525 Los Alamos Rd Ste C #467, Murrieta, CA 92563 (mobile + shop)",
+      "zip": "92563",
+      "is_mobile": true,
+      "priority": "Tier 1",
+      "fit_note": "Perfect 5.0 rating from a father-and-son mobile operation in Murrieta."
+    },
+    {
+      "id": "shop_009",
+      "name": "Good Works Mobile Mechanic",
+      "type": "Mobile Mechanic",
+      "region": "Inland Empire",
+      "city": "Temecula",
+      "rating": 5.0,
+      "review_count": 70,
+      "specialties": "Mobile diagnostics, car repairs, transmission replacement",
+      "phone": "(951) 265-3757",
+      "website": "https://gwmobilemechanic.com/",
+      "address": "45644 Nora Cir, Temecula, CA 92592 (mobile)",
+      "zip": "92592",
+      "is_mobile": true,
+      "priority": "Tier 2",
+      "fit_note": "Perfect-rated Temecula mobile mechanic with active BAR license; moderate review count."
+    },
+    {
+      "id": "shop_010",
+      "name": "Murrieta Mobile Mechanic",
+      "type": "Mobile Mechanic",
+      "region": "Inland Empire",
+      "city": "Murrieta",
+      "rating": 4.9,
+      "review_count": 65,
+      "specialties": "On-site auto repair, brakes, engine diagnostics, roadside assistance (ASE-certified founder)",
+      "phone": "(951) 852-1794",
+      "website": "https://www.murrietamobilemechanic.com/",
+      "address": "26552 Mahonia Way, Murrieta, CA 92562 (mobile; serves Murrieta, Menifee, Lake Elsinore)",
+      "zip": "92562",
+      "is_mobile": true,
+      "priority": "Tier 2",
+      "fit_note": "ASE-certified, BAR-licensed mobile operator covering south IE; moderate review count."
+    },
+    {
+      "id": "shop_011",
+      "name": "Gearshift Mobile Mechanics",
+      "type": "Mobile Mechanic",
+      "region": "Inland Empire",
+      "city": "Corona",
+      "rating": 5.0,
+      "review_count": 65,
+      "specialties": "Mobile diagnostics, brakes, battery, A/C, electrical, exhaust",
+      "phone": "(951) 444-1164",
+      "website": "https://gearshiftmobile.com/",
+      "address": "Corona, CA 92883 (mobile; listed near Lake Elsinore/Corona)",
+      "zip": "92883",
+      "is_mobile": true,
+      "priority": "Tier 2",
+      "fit_note": "Perfect-rated Corona-area mobile mechanic; moderate review count."
+    },
+    {
+      "id": "shop_012",
+      "name": "FixByDave mobile mechanic LLC",
+      "type": "Mobile Mechanic",
+      "region": "Inland Empire",
+      "city": "Corona",
+      "rating": 4.9,
+      "review_count": 64,
+      "specialties": "Mobile diagnostics, brakes, electrical, maintenance, no-start diagnosis",
+      "phone": "(951) 732-5710",
+      "website": null,
+      "address": "311 S Victoria Ave, Corona, CA 92879 (mobile)",
+      "zip": "92879",
+      "is_mobile": true,
+      "priority": "Tier 2",
+      "fit_note": "Highly rated Corona mobile mechanic available 24 hours per its Google listing."
+    },
+    {
+      "id": "shop_013",
+      "name": "Lupe's Auto",
+      "type": "Independent Auto Repair",
+      "region": "Inland Empire",
+      "city": "Ontario",
+      "rating": 4.9,
+      "review_count": 591,
+      "specialties": "General repair, diagnostics, brakes, A/C, electrical, transmission, steering & suspension",
+      "phone": "(909) 988-3131",
+      "website": "https://www.autorepairontarioca.com/",
+      "address": "400 W Holt Blvd, Ontario, CA 91762",
+      "zip": "91762",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Family-owned Ontario shop with a deep review history and frequent honest-staff mentions."
+    },
+    {
+      "id": "shop_014",
+      "name": "Mota Auto Repair",
+      "type": "Independent Auto Repair",
+      "region": "Inland Empire",
+      "city": "Corona",
+      "rating": 4.9,
+      "review_count": 710,
+      "specialties": "General repair, oil change, brakes, A/C, check engine light, smog/state inspections",
+      "phone": "(951) 273-1717",
+      "website": "https://motaautorepair.com/",
+      "address": "1443 W 6th St Ste 106, Corona, CA 92882",
+      "zip": "92882",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Family-owned Corona shop with 700+ reviews and active BAR license since 2003."
+    },
+    {
+      "id": "shop_015",
+      "name": "Precision Import Auto Repair",
+      "type": "Independent Auto Repair",
+      "region": "Inland Empire",
+      "city": "Corona",
+      "rating": 4.9,
+      "review_count": 638,
+      "specialties": "Import/general repair, diagnostics, engine repair, electrical, A/C",
+      "phone": "(951) 734-0110",
+      "website": "https://automotivecorona.com/",
+      "address": "1545 Yorba St, Corona, CA 92882",
+      "zip": "92882",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "High-volume Corona import shop known in reviews for diagnostics and honesty."
+    },
+    {
+      "id": "shop_016",
+      "name": "The Tune Up Clinic",
+      "type": "Independent Auto Repair",
+      "region": "Inland Empire",
+      "city": "Redlands",
+      "rating": 4.9,
+      "review_count": 665,
+      "specialties": "Tune-ups, oil changes, brakes, A/C, smog/emissions, diagnostics",
+      "phone": "(909) 792-2522",
+      "website": null,
+      "address": "1636 W Redlands Blvd, Redlands, CA 92373",
+      "zip": "92373",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Long-running Redlands shop with 665 reviews and strong no-upselling mentions."
+    },
+    {
+      "id": "shop_017",
+      "name": "Jim's Auto Repair",
+      "type": "Independent Auto Repair",
+      "region": "Inland Empire",
+      "city": "Riverside",
+      "rating": 4.8,
+      "review_count": 453,
+      "specialties": "General repair, diagnostics, brakes, A/C, transmission, truck repair",
+      "phone": "(951) 354-2332",
+      "website": "https://jims-auto-repair-riverside.jimsautorepair951.chatgpt.site/",
+      "address": "9764 Magnolia Ave, Riverside, CA 92503",
+      "zip": "92503",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Well-reviewed Riverside independent with active BAR license since 2010."
+    },
+    {
+      "id": "shop_018",
+      "name": "Diversified Auto Repair",
+      "type": "Independent Auto Repair",
+      "region": "Inland Empire",
+      "city": "Murrieta",
+      "rating": 4.9,
+      "review_count": 347,
+      "specialties": "Brakes, diagnostics, smog, alignment, tires, pre-inspection",
+      "phone": "(951) 696-4830",
+      "website": "https://diversifiedautomotiverepair.com/",
+      "address": "26765 Madison Ave #106, Murrieta, CA 92562",
+      "zip": "92562",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Murrieta shop with strong fair-pricing and honest-staff review themes."
+    },
+    {
+      "id": "shop_019",
+      "name": "One Way Auto Repair & Service",
+      "type": "Independent Auto Repair",
+      "region": "Orange County",
+      "city": "Anaheim",
+      "rating": 4.9,
+      "review_count": 1915,
+      "specialties": "Scheduled maintenance, brakes, alignment, suspension, diagnostics, smog",
+      "phone": "(657) 310-2126",
+      "website": "https://onewayautorepairservice.com/",
+      "address": "1562 W Embassy St, Anaheim, CA 92802",
+      "zip": "92802",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Highest-volume independent repair shop found in OC (1,900+ reviews); flagship OC partner candidate."
+    },
+    {
+      "id": "shop_020",
+      "name": "Main Auto Care",
+      "type": "Independent Auto Repair",
+      "region": "Orange County",
+      "city": "Orange",
+      "rating": 4.9,
+      "review_count": 782,
+      "specialties": "Oil change, brakes, A/C & heating, tires, alignments, state inspections",
+      "phone": "(714) 639-9235",
+      "website": "https://www.mainautocareinc.com/",
+      "address": "193 S Main St, Orange, CA 92868",
+      "zip": "92868",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "High-volume Orange shop with frequent honest-staff and no-upselling mentions."
+    },
+    {
+      "id": "shop_021",
+      "name": "Doctor J Automotive",
+      "type": "Independent Auto Repair",
+      "region": "Orange County",
+      "city": "Huntington Beach",
+      "rating": 4.9,
+      "review_count": 777,
+      "specialties": "Foreign, domestic & European repair, brakes, diagnostics, factory maintenance",
+      "phone": "(714) 841-0979",
+      "website": "https://www.doctorjauto.com/",
+      "address": "7282 Autopark Dr, Huntington Beach, CA 92648",
+      "zip": "92648",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Long-established Huntington Beach independent (BAR registered since 1978 or earlier)."
+    },
+    {
+      "id": "shop_022",
+      "name": "The Auto Service",
+      "type": "Independent Auto Repair",
+      "region": "Orange County",
+      "city": "Santa Ana",
+      "rating": 4.8,
+      "review_count": 735,
+      "specialties": "General service, brakes, A/C, oil change, check engine light, tires",
+      "phone": "(714) 972-1216",
+      "website": "https://www.theautoservice.net/",
+      "address": "800 S Grand Ave, Santa Ana, CA 92705",
+      "zip": "92705",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Long-running Santa Ana shop (BAR registered since 1984 or earlier) with 700+ reviews."
+    },
+    {
+      "id": "shop_023",
+      "name": "Nolan's Auto Service",
+      "type": "Independent Auto Repair",
+      "region": "Orange County",
+      "city": "Fullerton",
+      "rating": 5.0,
+      "review_count": 415,
+      "specialties": "General repair, diagnostics, engine tuning, electrical, brakes, A/C",
+      "phone": "(714) 871-5660",
+      "website": "https://nolansautoservice.net/",
+      "address": "644 Williamson Ave, Fullerton, CA 92832",
+      "zip": "92832",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Perfect 5.0 rating on 400+ reviews with strong honesty mentions."
+    },
+    {
+      "id": "shop_024",
+      "name": "Lawrence Auto Repair",
+      "type": "Independent Auto Repair",
+      "region": "Orange County",
+      "city": "Anaheim",
+      "rating": 4.9,
+      "review_count": 279,
+      "specialties": "Diagnostics, engine repair, brakes, A/C, suspension, smog",
+      "phone": "(714) 971-4624",
+      "website": "http://www.lawrence-autorepair.com/",
+      "address": "460 W Wilken Way, Anaheim, CA 92802",
+      "zip": "92802",
+      "is_mobile": false,
+      "priority": "Tier 2",
+      "fit_note": "Well-rated Anaheim independent; smaller review base than other Tier 1 OC shops."
+    },
+    {
+      "id": "shop_025",
+      "name": "One Stop Auto",
+      "type": "Independent Body Shop",
+      "region": "Inland Empire",
+      "city": "Corona",
+      "rating": 4.8,
+      "review_count": 185,
+      "specialties": "Auto body & collision repair, bumper/fender/dent repair, paint, insurance claims; family owned",
+      "phone": "(951) 666-7176",
+      "website": "https://www.onestopauto.us/",
+      "address": "110 Washburn Cir Unit D, Corona, CA 92882",
+      "zip": "92882",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Family-owned Corona collision center accepting all major insurers."
+    },
+    {
+      "id": "shop_026",
+      "name": "Picasso Auto Body - Riverside Collision Center and Body Shop",
+      "type": "Independent Body Shop",
+      "region": "Inland Empire",
+      "city": "Riverside",
+      "rating": 4.9,
+      "review_count": 120,
+      "specialties": "Collision & body repair, paint/color matching, auto glass, Tesla repair, insurance claims",
+      "phone": "(951) 509-9014",
+      "website": "https://picassoautobodyrepair.com/",
+      "address": "7400 Orangewood Dr, Riverside, CA 92504",
+      "zip": "92504",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Top-rated Riverside collision center with EV (Tesla) repair mentions."
+    },
+    {
+      "id": "shop_027",
+      "name": "RP Paint Studios & Collision",
+      "type": "Independent Body Shop",
+      "region": "Inland Empire",
+      "city": "Murrieta",
+      "rating": 4.9,
+      "review_count": 215,
+      "specialties": "Collision repair, auto paint, color matching, claim assistance, custom paint",
+      "phone": "(951) 677-8444",
+      "website": "https://www.rppsinc.com/",
+      "address": "25695 Jefferson Ave Ste 13, Murrieta, CA 92562",
+      "zip": "92562",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Highest-volume independent IE body shop in the set; strong paint-match reputation."
+    },
+    {
+      "id": "shop_028",
+      "name": "Best Collision Services Inc.",
+      "type": "Independent Body Shop",
+      "region": "Inland Empire",
+      "city": "Ontario",
+      "rating": 5.0,
+      "review_count": 118,
+      "specialties": "Collision repair, frame straightening, aluminum welding, fiberglass, truck body repair",
+      "phone": "(909) 983-6361",
+      "website": "https://bestcollisionservicesinc.com/",
+      "address": "636 E State St, Ontario, CA 91761",
+      "zip": "91761",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Perfect-rated Ontario collision shop that also handles truck body and frame work."
+    },
+    {
+      "id": "shop_029",
+      "name": "RC Auto concept Body Collision & Bumper Repair",
+      "type": "Independent Body Shop",
+      "region": "Inland Empire",
+      "city": "Fontana",
+      "rating": 4.9,
+      "review_count": 168,
+      "specialties": "Collision repair, bumper repair, body & paint, insurance claims",
+      "phone": "(909) 357-8184",
+      "website": null,
+      "address": "16620 Ceres Ave #5, Fontana, CA 92335",
+      "zip": "92335",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Highly rated Fontana collision and bumper specialist with active BAR license."
+    },
+    {
+      "id": "shop_030",
+      "name": "MCM Mission Collision & Motoring",
+      "type": "Independent Body Shop",
+      "region": "Inland Empire",
+      "city": "Rancho Cucamonga",
+      "rating": 4.9,
+      "review_count": 130,
+      "specialties": "Collision repair, body & paint, insurance handling",
+      "phone": "(909) 920-5775",
+      "website": null,
+      "address": "8752 Industrial Ln, Rancho Cucamonga, CA 91730",
+      "zip": "91730",
+      "is_mobile": false,
+      "priority": "Tier 2",
+      "fit_note": "Well-rated Rancho Cucamonga collision shop; no website listed."
+    },
+    {
+      "id": "shop_031",
+      "name": "Anaheim Hills Auto Body",
+      "type": "Independent Body Shop",
+      "region": "Orange County",
+      "city": "Anaheim",
+      "rating": 4.9,
+      "review_count": 400,
+      "specialties": "Collision repair, insurance claims, paint matching, bumper & front-end repair, rental assistance",
+      "phone": "(714) 632-8266",
+      "website": "https://anaheimhillsautobody.com/",
+      "address": "3500 E La Palma Ave, Anaheim, CA 92806",
+      "zip": "92806",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Largest-volume independent OC body shop in the set; strong insurance-claim handling."
+    },
+    {
+      "id": "shop_032",
+      "name": "FYXME - Mobile Auto Body Shop",
+      "type": "Independent Body Shop",
+      "region": "Orange County",
+      "city": "Santa Ana",
+      "rating": 4.9,
+      "review_count": 2045,
+      "specialties": "Mobile scratch, dent, bumper & fender repair, paint matching; serves OC & LA County",
+      "phone": "(949) 356-7737",
+      "website": "https://www.fyxme.com/",
+      "address": "1518 E Edinger Ave Ste a, Santa Ana, CA 92705 (mobile body shop)",
+      "zip": "92705",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Locally owned mobile body shop with 2,000+ reviews; covers cosmetic body quotes competitors rarely price."
+    },
+    {
+      "id": "shop_033",
+      "name": "G&D Auto Collision, Inc.",
+      "type": "Independent Body Shop",
+      "region": "Orange County",
+      "city": "Costa Mesa",
+      "rating": 4.8,
+      "review_count": 287,
+      "specialties": "Collision repair, body & paint, insurance assistance, quarter panel repair; family business",
+      "phone": "(949) 642-6954",
+      "website": "https://gndautocollision.com/",
+      "address": "2085 Placentia Ave, Costa Mesa, CA 92627",
+      "zip": "92627",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Family-run Costa Mesa collision shop with nearly 300 reviews."
+    },
+    {
+      "id": "shop_034",
+      "name": "ROEM Auto Body Costa Mesa/Newport Beach",
+      "type": "Independent Body Shop",
+      "region": "Orange County",
+      "city": "Costa Mesa",
+      "rating": 5.0,
+      "review_count": 140,
+      "specialties": "Collision repair, aluminum panel repair, dent & scratch repair, paint, Tesla repair",
+      "phone": "(949) 614-0059",
+      "website": "https://www.roemauto.com/",
+      "address": "730 W 17th St, Costa Mesa, CA 92627",
+      "zip": "92627",
+      "is_mobile": false,
+      "priority": "Tier 1",
+      "fit_note": "Perfect-rated Costa Mesa/Newport collision center with frequent Tesla repair mentions."
+    },
+    {
+      "id": "shop_035",
+      "name": "Hard Tech Auto Collision corp",
+      "type": "Independent Body Shop",
+      "region": "Orange County",
+      "city": "Anaheim",
+      "rating": 4.9,
+      "review_count": 98,
+      "specialties": "Auto body & collision repair",
+      "phone": "(714) 808-6502",
+      "website": "https://www.hardtechautocollisioncorp.com/",
+      "address": "558 S Rose St, Anaheim, CA 92805",
+      "zip": "92805",
+      "is_mobile": false,
+      "priority": "Tier 2",
+      "fit_note": "Highly rated Anaheim collision shop; smaller review count."
+    },
+    {
+      "id": "shop_036",
+      "name": "Russ Ward Auto Body Shop",
+      "type": "Independent Body Shop",
+      "region": "Orange County",
+      "city": "Anaheim",
+      "rating": 4.9,
+      "review_count": 94,
+      "specialties": "Collision repair, insurance claim assistance, estimates",
+      "phone": "(714) 535-3739",
+      "website": "https://russwardautobody.com/",
+      "address": "126 W Elm St, Anaheim, CA 92805",
+      "zip": "92805",
+      "is_mobile": false,
+      "priority": "Tier 2",
+      "fit_note": "Anaheim body shop operating since 1958; smaller review count."
+    }
+  ],
+  "benchmarks": {
+    "source_file": "/workspace/quotechecker/repair-benchmarks.json",
+    "dataset": "quotechecker-repair-benchmarks",
+    "schema_version": "2.0.0",
+    "generated": "2026-12-18",
+    "currency": "USD",
+    "selection_rule": "Use fair_independent_total_california_modeled for IE/OC independent/chain quotes; if null, flag for manual review. Use dealership_total_us for dealership quotes when available; for US quotes outside CA use fair_independent_total_us. Where RepairPal and ARI disagree widely, treat the higher RepairPal-based range as the fair ceiling before flagging.",
+    "note": "Compact summary of repair ranges for seeding. Load the full source file for rules text, sources, and labor-rate detail.",
+    "repair_count": 25,
+    "repairs": [
+      {
+        "id": "front_brake_pads_rotors",
+        "name": "Front brake pads & rotors (one axle)",
+        "category": "brakes",
+        "ie_oc_independent_fair_range": {
+          "low": 310,
+          "high": 580,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 700,
+          "high": 1200,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 1.8,
+          "typical": 1.8,
+          "max": 2.3
+        },
+        "variants": []
+      },
+      {
+        "id": "rear_brake_pads_rotors",
+        "name": "Rear brake pads & rotors (one axle)",
+        "category": "brakes",
+        "ie_oc_independent_fair_range": {
+          "low": 330,
+          "high": 595,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 510,
+          "high": 1490,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 1.8,
+          "typical": 1.8,
+          "max": 2.3
+        },
+        "variants": [
+          {
+            "id": "rear_brake_shoes",
+            "name": "Rear brake shoes (drum)",
+            "ie_oc_independent_fair_range": {
+              "low": 345,
+              "high": 445,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 530,
+              "high": 1110,
+              "source_type": "modeled"
+            }
+          }
+        ]
+      },
+      {
+        "id": "alternator",
+        "name": "Alternator replacement",
+        "category": "electrical",
+        "ie_oc_independent_fair_range": {
+          "low": 845,
+          "high": 1140,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 850,
+          "high": 1400,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 1.2,
+          "typical": 1.5,
+          "max": 2.3
+        },
+        "variants": []
+      },
+      {
+        "id": "starter",
+        "name": "Starter replacement",
+        "category": "electrical",
+        "ie_oc_independent_fair_range": {
+          "low": 600,
+          "high": 845,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 925,
+          "high": 2110,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 1.2,
+          "typical": 1.5,
+          "max": 2.5
+        },
+        "variants": []
+      },
+      {
+        "id": "serpentine_belt_tensioner",
+        "name": "Serpentine belt & tensioner",
+        "category": "engine",
+        "ie_oc_independent_fair_range": {
+          "low": 170,
+          "high": 235,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 260,
+          "high": 590,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 0.5,
+          "typical": 0.6,
+          "max": 0.8
+        },
+        "variants": [
+          {
+            "id": "serpentine_belt",
+            "name": "Serpentine belt only",
+            "ie_oc_independent_fair_range": {
+              "low": 170,
+              "high": 235,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 260,
+              "high": 590,
+              "source_type": "modeled"
+            }
+          },
+          {
+            "id": "serpentine_belt_tensioner_only",
+            "name": "Belt tensioner (includes belt removal)",
+            "ie_oc_independent_fair_range": {
+              "low": 360,
+              "high": 445,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 555,
+              "high": 1110,
+              "source_type": "modeled"
+            }
+          }
+        ]
+      },
+      {
+        "id": "battery",
+        "name": "Battery replacement",
+        "category": "electrical",
+        "ie_oc_independent_fair_range": {
+          "low": 465,
+          "high": 510,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 715,
+          "high": 1275,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 0.3,
+          "typical": 0.4,
+          "max": 0.6
+        },
+        "variants": []
+      },
+      {
+        "id": "ac_compressor",
+        "name": "A/C compressor replacement",
+        "category": "hvac",
+        "ie_oc_independent_fair_range": {
+          "low": 1125,
+          "high": 1530,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 1400,
+          "high": 2400,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 2.0,
+          "typical": 2.5,
+          "max": 3.5
+        },
+        "variants": []
+      },
+      {
+        "id": "water_pump",
+        "name": "Water pump replacement",
+        "category": "cooling",
+        "ie_oc_independent_fair_range": {
+          "low": 960,
+          "high": 1230,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 1475,
+          "high": 3075,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 2.5,
+          "typical": 3.0,
+          "max": 4.5
+        },
+        "variants": []
+      },
+      {
+        "id": "timing_belt",
+        "name": "Timing belt replacement",
+        "category": "engine",
+        "ie_oc_independent_fair_range": {
+          "low": 1030,
+          "high": 1500,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 1400,
+          "high": 2200,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 3.5,
+          "typical": 3.7,
+          "max": 5.1
+        },
+        "variants": [
+          {
+            "id": "timing_belt_water_pump",
+            "name": "Timing belt kit & water pump",
+            "ie_oc_independent_fair_range": null,
+            "dealership_range": null
+          }
+        ]
+      },
+      {
+        "id": "spark_plugs_ignition_coils",
+        "name": "Spark plugs & ignition coils",
+        "category": "engine",
+        "ie_oc_independent_fair_range": {
+          "low": 320,
+          "high": 450,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 490,
+          "high": 1125,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 0.8,
+          "typical": 1.0,
+          "max": 1.5
+        },
+        "variants": [
+          {
+            "id": "spark_plugs",
+            "name": "Spark plugs",
+            "ie_oc_independent_fair_range": {
+              "low": 320,
+              "high": 450,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 490,
+              "high": 1125,
+              "source_type": "modeled"
+            }
+          },
+          {
+            "id": "ignition_coil_single",
+            "name": "Ignition coil (one)",
+            "ie_oc_independent_fair_range": {
+              "low": 250,
+              "high": 340,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 385,
+              "high": 850,
+              "source_type": "modeled"
+            }
+          },
+          {
+            "id": "ignition_coils_all",
+            "name": "Ignition coils (all)",
+            "ie_oc_independent_fair_range": null,
+            "dealership_range": null
+          }
+        ]
+      },
+      {
+        "id": "shocks_struts",
+        "name": "Shocks / struts (pair)",
+        "category": "suspension",
+        "ie_oc_independent_fair_range": {
+          "low": 1205,
+          "high": 1440,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 1855,
+          "high": 3600,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 2.0,
+          "typical": 2.5,
+          "max": 3.3
+        },
+        "variants": [
+          {
+            "id": "front_struts_pair",
+            "name": "Front struts (pair)",
+            "ie_oc_independent_fair_range": {
+              "low": 1205,
+              "high": 1440,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 1855,
+              "high": 3600,
+              "source_type": "modeled"
+            }
+          },
+          {
+            "id": "rear_shocks_pair",
+            "name": "Rear shocks (pair)",
+            "ie_oc_independent_fair_range": {
+              "low": 300,
+              "high": 835,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 460,
+              "high": 2090,
+              "source_type": "modeled"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wheel_bearing_hub",
+        "name": "Wheel bearing / hub (one wheel)",
+        "category": "suspension",
+        "ie_oc_independent_fair_range": {
+          "low": 390,
+          "high": 565,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 650,
+          "high": 1100,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 1.5,
+          "typical": 1.7,
+          "max": 2.3
+        },
+        "variants": []
+      },
+      {
+        "id": "cv_axle",
+        "name": "CV axle replacement (one)",
+        "category": "drivetrain",
+        "ie_oc_independent_fair_range": {
+          "low": 1320,
+          "high": 1440,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 2030,
+          "high": 3600,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 1.8,
+          "typical": 1.8,
+          "max": 1.8
+        },
+        "variants": []
+      },
+      {
+        "id": "radiator",
+        "name": "Radiator replacement",
+        "category": "cooling",
+        "ie_oc_independent_fair_range": {
+          "low": 1435,
+          "high": 1650,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 2210,
+          "high": 4125,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 1.5,
+          "typical": 2.5,
+          "max": 3.5
+        },
+        "variants": []
+      },
+      {
+        "id": "thermostat",
+        "name": "Thermostat replacement",
+        "category": "cooling",
+        "ie_oc_independent_fair_range": {
+          "low": 650,
+          "high": 765,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 1000,
+          "high": 1910,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 0.8,
+          "typical": 1.2,
+          "max": 1.5
+        },
+        "variants": []
+      },
+      {
+        "id": "control_arm_ball_joint",
+        "name": "Control arm / ball joint (one)",
+        "category": "suspension",
+        "ie_oc_independent_fair_range": {
+          "low": 830,
+          "high": 970,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 1275,
+          "high": 2425,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 1.5,
+          "typical": 1.5,
+          "max": 2.0
+        },
+        "variants": [
+          {
+            "id": "control_arm",
+            "name": "Control arm (one)",
+            "ie_oc_independent_fair_range": {
+              "low": 830,
+              "high": 970,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 1275,
+              "high": 2425,
+              "source_type": "modeled"
+            }
+          },
+          {
+            "id": "ball_joint",
+            "name": "Ball joint (one)",
+            "ie_oc_independent_fair_range": {
+              "low": 345,
+              "high": 510,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 530,
+              "high": 1275,
+              "source_type": "modeled"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wheel_alignment",
+        "name": "Wheel alignment (four-wheel)",
+        "category": "suspension",
+        "ie_oc_independent_fair_range": {
+          "low": 100,
+          "high": 175,
+          "source_type": "sourced"
+        },
+        "dealership_range": {
+          "low": 150,
+          "high": 250,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 1.0,
+          "typical": 1.0,
+          "max": 1.3
+        },
+        "variants": []
+      },
+      {
+        "id": "oil_and_fluid_services",
+        "name": "Oil change & fluid services",
+        "category": "maintenance",
+        "ie_oc_independent_fair_range": {
+          "low": 80,
+          "high": 135,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 90,
+          "high": 170,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 0.3,
+          "typical": 0.4,
+          "max": 0.6
+        },
+        "variants": [
+          {
+            "id": "oil_change",
+            "name": "Oil change (full synthetic at dealer table)",
+            "ie_oc_independent_fair_range": {
+              "low": 80,
+              "high": 135,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 90,
+              "high": 170,
+              "source_type": "sourced"
+            }
+          },
+          {
+            "id": "transmission_fluid_service",
+            "name": "Transmission fluid service",
+            "ie_oc_independent_fair_range": {
+              "low": 320,
+              "high": 390,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 490,
+              "high": 975,
+              "source_type": "modeled"
+            }
+          },
+          {
+            "id": "coolant_flush",
+            "name": "Coolant flush",
+            "ie_oc_independent_fair_range": {
+              "low": 195,
+              "high": 375,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 300,
+              "high": 940,
+              "source_type": "modeled"
+            }
+          },
+          {
+            "id": "brake_fluid_flush",
+            "name": "Brake fluid flush",
+            "ie_oc_independent_fair_range": {
+              "low": 140,
+              "high": 250,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 99,
+              "high": 265,
+              "source_type": "sourced"
+            }
+          }
+        ]
+      },
+      {
+        "id": "check_engine_diagnostics",
+        "name": "Check-engine / OBD diagnostics",
+        "category": "diagnostics",
+        "ie_oc_independent_fair_range": {
+          "low": 145,
+          "high": 210,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 150,
+          "high": 250,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 1.0,
+          "typical": 1.0,
+          "max": 1.3
+        },
+        "variants": []
+      },
+      {
+        "id": "bumper_panel_repaint",
+        "name": "Bumper / single-panel repaint (body & paint)",
+        "category": "body_paint",
+        "ie_oc_independent_fair_range": {
+          "low": 300,
+          "high": 700,
+          "source_type": "sourced"
+        },
+        "dealership_range": null,
+        "labor_hours": null,
+        "variants": [
+          {
+            "id": "single_panel_repaint",
+            "name": "Single panel repaint",
+            "ie_oc_independent_fair_range": {
+              "low": 300,
+              "high": 700,
+              "source_type": "sourced"
+            },
+            "dealership_range": null
+          },
+          {
+            "id": "bumper_cover_paint",
+            "name": "Bumper cover paint",
+            "ie_oc_independent_fair_range": {
+              "low": 400,
+              "high": 900,
+              "source_type": "sourced"
+            },
+            "dealership_range": null
+          },
+          {
+            "id": "bumper_scuff",
+            "name": "Bumper scuff / scratch",
+            "ie_oc_independent_fair_range": {
+              "low": 150,
+              "high": 400,
+              "source_type": "sourced"
+            },
+            "dealership_range": null
+          }
+        ]
+      },
+      {
+        "id": "air_filters",
+        "name": "Cabin & engine air filter replacement",
+        "category": "maintenance",
+        "ie_oc_independent_fair_range": {
+          "low": 100,
+          "high": 125,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 60,
+          "high": 150,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 0.3,
+          "typical": 0.3,
+          "max": 0.5
+        },
+        "variants": [
+          {
+            "id": "cabin_air_filter",
+            "name": "Cabin air filter",
+            "ie_oc_independent_fair_range": {
+              "low": 100,
+              "high": 125,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 60,
+              "high": 150,
+              "source_type": "sourced"
+            }
+          },
+          {
+            "id": "engine_air_filter",
+            "name": "Engine air filter",
+            "ie_oc_independent_fair_range": {
+              "low": 85,
+              "high": 110,
+              "source_type": "modeled"
+            },
+            "dealership_range": {
+              "low": 130,
+              "high": 275,
+              "source_type": "modeled"
+            }
+          }
+        ]
+      },
+      {
+        "id": "catalytic_converter",
+        "name": "Catalytic converter replacement",
+        "category": "exhaust",
+        "ie_oc_independent_fair_range": {
+          "low": 2325,
+          "high": 2545,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 2500,
+          "high": 4500,
+          "source_type": "sourced"
+        },
+        "labor_hours": {
+          "min": 2.0,
+          "typical": 2.0,
+          "max": 2.6
+        },
+        "variants": []
+      },
+      {
+        "id": "oxygen_sensor",
+        "name": "Oxygen sensor replacement (one)",
+        "category": "exhaust",
+        "ie_oc_independent_fair_range": {
+          "low": 455,
+          "high": 550,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 700,
+          "high": 1375,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 0.9,
+          "typical": 1.1,
+          "max": 1.5
+        },
+        "variants": []
+      },
+      {
+        "id": "fuel_pump",
+        "name": "Fuel pump replacement",
+        "category": "fuel",
+        "ie_oc_independent_fair_range": {
+          "low": 1390,
+          "high": 1575,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 2140,
+          "high": 3940,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 2.0,
+          "typical": 2.4,
+          "max": 3.0
+        },
+        "variants": []
+      },
+      {
+        "id": "rear_brake_shoes",
+        "name": "Rear brake shoes (drum brakes)",
+        "category": "brakes",
+        "ie_oc_independent_fair_range": {
+          "low": 345,
+          "high": 445,
+          "source_type": "modeled"
+        },
+        "dealership_range": {
+          "low": 530,
+          "high": 1110,
+          "source_type": "modeled"
+        },
+        "labor_hours": {
+          "min": 1.5,
+          "typical": 1.5,
+          "max": 1.9
+        },
+        "variants": []
+      }
+    ],
+    "scorecard_model": {
+      "basis": "BMQ policy proposal for the 0-100 Overcharge Scorecard described in the Launch Blueprint (quoted total, fair price range, flagged fees/markups, 0-100 score, 2-3 pushback lines). Weights are not sourced; tune with real quotes.",
+      "fair_range_selection": "Use fair_independent_total_california_modeled for IE/OC independent/chain quotes; if null, flag for manual review. Use dealership_total_us for dealership quotes when available; for US quotes outside CA use fair_independent_total_us. Where RepairPal and ARI disagree widely, treat the higher RepairPal-based range as the fair ceiling before flagging.",
+      "components": [
+        {
+          "component": "total_vs_fair_high",
+          "points": "0 if quoted total <= fair high; linear up to 50 points when quoted total is >= 1.5x fair high"
+        },
+        {
+          "component": "red_rule_hits",
+          "points": "+15 each, cap 30"
+        },
+        {
+          "component": "yellow_rule_hits",
+          "points": "+5 each, cap 20"
+        }
+      ],
+      "bands": [
+        {
+          "label": "Fair",
+          "min": 0,
+          "max": 24
+        },
+        {
+          "label": "Slightly high",
+          "min": 25,
+          "max": 49
+        },
+        {
+          "label": "Likely overcharged",
+          "min": 50,
+          "max": 74
+        },
+        {
+          "label": "Severely overcharged",
+          "min": 75,
+          "max": 100
+        }
+      ],
+      "output_fields_for_scorecard": [
+        "quoted_total",
+        "fair_price_range",
+        "flags[] (rule id, severity, line item, explanation, pushback)",
+        "overcharge_score",
+        "pushback_lines[]"
+      ]
+    },
+    "verdict_tiers": [
+      {
+        "grade": "A",
+        "verdict": "Fair Deal",
+        "rule": "quoted <= fair_high",
+        "color": "#22D38A"
+      },
+      {
+        "grade": "B",
+        "verdict": "Slightly High",
+        "rule": "up to 12.5% above fair_high",
+        "color": "#F5A524"
+      },
+      {
+        "grade": "C",
+        "verdict": "Slightly High",
+        "rule": "12.5% to 25% above fair_high",
+        "color": "#F5A524"
+      },
+      {
+        "grade": "D",
+        "verdict": "Overcharged",
+        "rule": "25% to 50% above fair_high",
+        "color": "#FF7A45"
+      },
+      {
+        "grade": "E",
+        "verdict": "Overcharged",
+        "rule": "50% to 75% above fair_high",
+        "color": "#FF7A45"
+      },
+      {
+        "grade": "F",
+        "verdict": "Major Ripoff",
+        "rule": "more than 75% above fair_high",
+        "color": "#FF5A4E"
+      }
+    ],
+    "grade_split_note": "Brand Kit defines A, B/C, D, F tiers. The B vs C and D vs E splits at the tier midpoints are a seed-data convention so every grade A-F can appear; change them if the app uses different cutoffs.",
+    "rules": [
+      {
+        "id": "ca_written_estimate",
+        "severity": "red",
+        "scope": "global",
+        "trigger": "Quote/work without a written estimate listing the specific job and price of parts and labor",
+        "pushback": "Can I get a written estimate that lists each part and the labor for each job before you start?"
+      },
+      {
+        "id": "ca_authorization_before_work",
+        "severity": "red",
+        "scope": "global",
+        "trigger": "Work performed or charges accrued without recorded customer authorization",
+        "pushback": "I didn't authorize this work. Please show me the recorded authorization."
+      },
+      {
+        "id": "ca_additional_authorization",
+        "severity": "red",
+        "scope": "global",
+        "trigger": "Final bill exceeds authorized estimate without a revised estimate and new authorization",
+        "pushback": "The final bill is higher than what I approved. Was there a revised estimate I authorized?"
+      },
+      {
+        "id": "ca_parts_return",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Customer asked for replaced parts at authorization but they were not returned",
+        "pushback": "I asked for my old parts back when I approved the estimate. Can I have them, or inspect them?"
+      },
+      {
+        "id": "ca_teardown_estimate",
+        "severity": "red",
+        "scope": "global",
+        "trigger": "Teardown/disassembly for diagnosis without a teardown estimate",
+        "pushback": "Before taking anything apart, please give me a teardown estimate."
+      },
+      {
+        "id": "ca_shop_supplies_misc",
+        "severity": "red",
+        "scope": "global",
+        "trigger": "Line labeled 'shop supplies', 'miscellaneous', 'misc parts', or similar generic fee on an IE/OC (California) quote",
+        "pushback": "California doesn't allow a generic shop supplies or miscellaneous charge. Which supplies were used on my car?"
+      },
+      {
+        "id": "shop_supplies_pct_national",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Shop supplies > 10% of labor, or > $50, or calculated on the total bill incl. parts (outside California)",
+        "pushback": "Can you cap the shop supplies fee or itemize what it covers?"
+      },
+      {
+        "id": "ca_hazmat_generic",
+        "severity": "red",
+        "scope": "global",
+        "trigger": "General environmental/hazmat/disposal fee charged on a job that generated no related hazardous waste, fee not separately itemized, or shop EPA ID number missing",
+        "pushback": "Which waste from my repair does this disposal fee cover, and what is your EPA ID number?"
+      },
+      {
+        "id": "hazmat_amount",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Hazmat/environmental/disposal fee > $25 per visit",
+        "pushback": "Can you explain how this disposal fee was calculated?"
+      },
+      {
+        "id": "ca_credit_card_fee_undisclosed",
+        "severity": "red",
+        "scope": "global",
+        "trigger": "Credit card surcharge not disclosed before authorization",
+        "pushback": "This card fee wasn't disclosed before I authorized the work."
+      },
+      {
+        "id": "diagnostic_fee",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Independent diagnostic fee > $183 (RepairPal check-engine high) or dealer diagnostic > $250",
+        "pushback": "What does the diagnostic fee include, and is it credited toward the repair if I approve it?"
+      },
+      {
+        "id": "diagnostic_double_charge",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Diagnostic fee charged AND the repair labor line includes diagnosis time for the same fault",
+        "pushback": "Is the diagnostic time also included in the repair labor hours?"
+      },
+      {
+        "id": "unrequested_flush",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Fluid flush (transmission, coolant, brake, power steering, fuel system) added without customer request and not due per the manufacturer maintenance schedule",
+        "pushback": "Is this flush on my manufacturer's maintenance schedule? I'd like to see the interval."
+      },
+      {
+        "id": "overlapping_labor",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Two concurrent jobs that share steps are billed at the sum of their standalone book times",
+        "pushback": "These jobs share steps. Did the labor hours allow for the overlap?"
+      },
+      {
+        "id": "parts_matrix_inflation",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Part priced well above its matrix tier for its cost, e.g., a $500+ assembly marked up like a small consumable, or quoted part > 1.5x typical online retail",
+        "pushback": "What brand and part number is this, and is it OEM or aftermarket?"
+      },
+      {
+        "id": "parts_condition_undisclosed",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Used, rebuilt, or reconditioned part not identified as such",
+        "pushback": "Are all the parts on this quote new?"
+      },
+      {
+        "id": "sublet_undisclosed",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Repair sublet to another shop without disclosure on the estimate",
+        "pushback": "Will any of this work be done by another shop?"
+      },
+      {
+        "id": "labor_hours_high",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Quoted labor hours > 1.25x the 'most vehicles' high end of book time for the job (BMQ policy multiplier)",
+        "pushback": "How many labor hours are you billing, and which labor guide are they from?"
+      },
+      {
+        "id": "labor_rate_high",
+        "severity": "yellow",
+        "scope": "global",
+        "trigger": "Labor rate above regional fair_max in labor_rates.labor_rate_check_thresholds",
+        "pushback": "What is your hourly labor rate?"
+      },
+      {
+        "id": "brake_upsell_rotors",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Rotors replaced although measured within spec, or pads-only job quoted as pads + rotors",
+        "pushback": "What did the rotors measure, and are they below the minimum thickness?"
+      },
+      {
+        "id": "reman_vs_new_pricing",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Remanufactured alternator/starter/axle not identified, or reman priced like new OEM",
+        "pushback": "Is this part new or remanufactured?"
+      },
+      {
+        "id": "belt_tensioner_upsell",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Tensioner or idler added to a belt job without a stated condition finding",
+        "pushback": "What did you find on the tensioner that means it needs replacing?"
+      },
+      {
+        "id": "battery_registration",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Separate 'battery registration/programming' fee on vehicles that do not require it",
+        "pushback": "Does my car require battery registration, and is that included?"
+      },
+      {
+        "id": "ac_recharge_upsell",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "A/C recharge sold without a leak check, or recharge + compressor billed with duplicated evacuate/recharge labor",
+        "pushback": "Was a leak test done, and is the recharge labor counted once?"
+      },
+      {
+        "id": "timing_kit_scope",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Timing belt quoted without stating whether water pump, tensioner and seals are included",
+        "pushback": "Does this timing belt quote include the water pump, tensioner and seals?"
+      },
+      {
+        "id": "coil_upsell",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "All coils replaced when only one failed, without a test result",
+        "pushback": "Which coil failed, and how was it tested?"
+      },
+      {
+        "id": "alignment_after_suspension",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Two alignments billed when both sides or paired suspension parts are replaced in one visit",
+        "pushback": "Is the alignment charged once for both sides?"
+      },
+      {
+        "id": "duplicate_alignment",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Alignment billed again shortly after suspension/steering work that already included one",
+        "pushback": "Was an alignment already included in the earlier repair?"
+      },
+      {
+        "id": "adas_calibration_charge",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "ADAS calibration added to an alignment without explanation",
+        "pushback": "Does my car require ADAS recalibration after an alignment?"
+      },
+      {
+        "id": "cv_boot_vs_axle",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Full CV axle quoted when only the boot is torn and the joint is not damaged",
+        "pushback": "Is the CV joint itself damaged, or only the boot?"
+      },
+      {
+        "id": "maintenance_upsell_bundle",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Oil change bundled with unrequested filters, additives, or flushes",
+        "pushback": "Which of these add-ons are on my manufacturer's maintenance schedule?"
+      },
+      {
+        "id": "oil_interval",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Oil change recommended well before the manufacturer interval",
+        "pushback": "How many miles since my last oil change, and what interval does my manual specify?"
+      },
+      {
+        "id": "air_filter_upsell",
+        "severity": "red",
+        "scope": "repair",
+        "trigger": "Cabin or engine air filter quoted above about $150 installed, or filter part priced above ~2x typical retail part price",
+        "pushback": "What is the filter part price, and can I see the filter before replacing it?"
+      },
+      {
+        "id": "early_filter_replacement",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Air filter replacement recommended before the manufacturer interval without inspection findings",
+        "pushback": "How many miles are on this filter, and what does my maintenance schedule say?"
+      },
+      {
+        "id": "paint_blend_charges",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Blend charges on multiple adjacent panels without explanation",
+        "pushback": "Which panels are being blended, and why?"
+      },
+      {
+        "id": "body_supplies_fees",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Paint/body supplies or hazmat fees that look duplicated or unusually high",
+        "pushback": "Can you itemize the paint and body supplies on this estimate?"
+      },
+      {
+        "id": "aftermarket_panel_disclosure",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Non-OEM crash part not identified on a body estimate",
+        "pushback": "Are the replacement body parts OEM?"
+      },
+      {
+        "id": "carb_compliant_converter",
+        "severity": "yellow",
+        "scope": "repair",
+        "trigger": "Catalytic converter quote in California without stating CARB compliance / EO number",
+        "pushback": "Is this converter CARB-compliant for my car?"
+      }
+    ]
+  },
+  "demo_quotes": [
+    {
+      "benchmark_notes": [],
+      "id": "demo_quote_01",
+      "is_sample": true,
+      "sample_label": "SAMPLE - demo quote, not a real customer quote",
+      "source_label": "Dealership Service Quote (Sample)",
+      "source_type": "dealership",
+      "share_card_source_label": "Dealership Service Quote (Sample)",
+      "job": "Front brake pads & rotors (front axle)",
+      "repair_ids": [
+        "front_brake_pads_rotors"
+      ],
+      "vehicle": {
+        "year": 2018,
+        "make": "Honda",
+        "model": "Civic"
+      },
+      "zip": "92801",
+      "city": "Anaheim",
+      "region": "Orange County",
+      "quoted_price_usd": 1895,
+      "line_items": [
+        {
+          "label": "Front brake pads & rotors - parts",
+          "amount_usd": 820
+        },
+        {
+          "label": "Front brake labor (2.5 hrs)",
+          "amount_usd": 855
+        },
+        {
+          "label": "Shop supplies",
+          "amount_usd": 85
+        },
+        {
+          "label": "Brake fluid exchange (not requested)",
+          "amount_usd": 135
+        }
+      ],
+      "fair_range_usd": {
+        "low": 700,
+        "high": 1200
+      },
+      "fair_range_basis": {
+        "method": "direct from benchmark file",
+        "repair_id": "front_brake_pads_rotors",
+        "variant_id": null,
+        "field": "dealershipRange",
+        "source_type": "sourced"
+      },
+      "overcharge_amount_usd": 695,
+      "overcharge_pct_above_fair_high": 57.9,
+      "grade": "E",
+      "verdict": "Overcharged",
+      "flagged_items": [
+        {
+          "rule_id": "ca_shop_supplies_misc",
+          "severity": "red",
+          "line_item": "Shop supplies",
+          "amount_usd": 85,
+          "pushback": "California doesn't allow a generic shop supplies or miscellaneous charge. Which supplies were used on my car?"
+        },
+        {
+          "rule_id": "unrequested_flush",
+          "severity": "yellow",
+          "line_item": "Brake fluid exchange (not requested)",
+          "amount_usd": 135,
+          "pushback": "Is this flush on my manufacturer's maintenance schedule? I'd like to see the interval."
+        },
+        {
+          "rule_id": "labor_hours_high",
+          "severity": "yellow",
+          "line_item": "Front brake labor (2.5 hrs; book time 1.8-2.3 hrs)",
+          "amount_usd": null,
+          "pushback": "How many labor hours are you billing, and which labor guide are they from?"
+        }
+      ],
+      "sample_bids": [
+        {
+          "shop_id": "shop_004",
+          "shop_name": "EZ-Brakes: Mobile Brake Service",
+          "shop_type": "Mobile Mechanic",
+          "city": "Irvine",
+          "rating": 5.0,
+          "review_count": 659,
+          "is_mobile": true,
+          "bid_price_usd": 520,
+          "earliest_slot": "Tomorrow",
+          "warranty": "12 mo / 12k mi",
+          "note": "Mobile brake service; ceramic pads + rotors.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1375
+        },
+        {
+          "shop_id": "shop_019",
+          "shop_name": "One Way Auto Repair & Service",
+          "shop_type": "Independent Auto Repair",
+          "city": "Anaheim",
+          "rating": 4.9,
+          "review_count": 1915,
+          "is_mobile": false,
+          "bid_price_usd": 565,
+          "earliest_slot": "Today",
+          "warranty": "12 mo / 12k mi",
+          "note": "Pads + rotors, road test included.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1330
+        },
+        {
+          "shop_id": "shop_023",
+          "shop_name": "Nolan's Auto Service",
+          "shop_type": "Independent Auto Repair",
+          "city": "Fullerton",
+          "rating": 5.0,
+          "review_count": 415,
+          "is_mobile": false,
+          "bid_price_usd": 540,
+          "earliest_slot": "This Week",
+          "warranty": "24 mo / 24k mi",
+          "note": "OEM-grade pads and rotors.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1355
+        }
+      ]
+    },
+    {
+      "benchmark_notes": [],
+      "id": "demo_quote_02",
+      "is_sample": true,
+      "sample_label": "SAMPLE - demo quote, not a real customer quote",
+      "source_label": "Dealership Service Quote (Sample)",
+      "source_type": "dealership",
+      "share_card_source_label": "Dealership Service Quote (Sample)",
+      "job": "Alternator replacement",
+      "repair_ids": [
+        "alternator"
+      ],
+      "vehicle": {
+        "year": 2016,
+        "make": "Toyota",
+        "model": "Camry"
+      },
+      "zip": "92503",
+      "city": "Riverside",
+      "region": "Inland Empire",
+      "quoted_price_usd": 2650,
+      "line_items": [
+        {
+          "label": "Alternator (OEM)",
+          "amount_usd": 1420
+        },
+        {
+          "label": "Labor (3.0 hrs)",
+          "amount_usd": 890
+        },
+        {
+          "label": "Charging system diagnostic",
+          "amount_usd": 245
+        },
+        {
+          "label": "Environmental / disposal fee",
+          "amount_usd": 45
+        },
+        {
+          "label": "Battery test & terminal service",
+          "amount_usd": 50
+        }
+      ],
+      "fair_range_usd": {
+        "low": 850,
+        "high": 1400
+      },
+      "fair_range_basis": {
+        "method": "direct from benchmark file",
+        "repair_id": "alternator",
+        "variant_id": null,
+        "field": "dealershipRange",
+        "source_type": "sourced"
+      },
+      "overcharge_amount_usd": 1250,
+      "overcharge_pct_above_fair_high": 89.3,
+      "grade": "F",
+      "verdict": "Major Ripoff",
+      "flagged_items": [
+        {
+          "rule_id": "diagnostic_fee",
+          "severity": "yellow",
+          "line_item": "Charging system diagnostic",
+          "amount_usd": 245,
+          "pushback": "What does the diagnostic fee include, and is it credited toward the repair if I approve it?"
+        },
+        {
+          "rule_id": "ca_hazmat_generic",
+          "severity": "red",
+          "line_item": "Environmental / disposal fee",
+          "amount_usd": 45,
+          "pushback": "Which waste from my repair does this disposal fee cover, and what is your EPA ID number?"
+        },
+        {
+          "rule_id": "parts_matrix_inflation",
+          "severity": "yellow",
+          "line_item": "Alternator (OEM)",
+          "amount_usd": 1120,
+          "pushback": "What brand and part number is this, and is it OEM or aftermarket?"
+        }
+      ],
+      "sample_bids": [
+        {
+          "shop_id": "shop_013",
+          "shop_name": "Lupe's Auto",
+          "shop_type": "Independent Auto Repair",
+          "city": "Ontario",
+          "rating": 4.9,
+          "review_count": 591,
+          "is_mobile": false,
+          "bid_price_usd": 980,
+          "earliest_slot": "Tomorrow",
+          "warranty": "12 mo / 12k mi",
+          "note": "New alternator + charging system test.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1670
+        },
+        {
+          "shop_id": "shop_017",
+          "shop_name": "Jim's Auto Repair",
+          "shop_type": "Independent Auto Repair",
+          "city": "Riverside",
+          "rating": 4.8,
+          "review_count": 453,
+          "is_mobile": false,
+          "bid_price_usd": 1050,
+          "earliest_slot": "Today",
+          "warranty": "12 mo / 12k mi",
+          "note": "OEM-spec alternator, same-day.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1600
+        },
+        {
+          "shop_id": "shop_015",
+          "shop_name": "Precision Import Auto Repair",
+          "shop_type": "Independent Auto Repair",
+          "city": "Corona",
+          "rating": 4.9,
+          "review_count": 638,
+          "is_mobile": false,
+          "bid_price_usd": 1010,
+          "earliest_slot": "Tomorrow",
+          "warranty": "24 mo / 24k mi",
+          "note": "Import specialist.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1640
+        }
+      ]
+    },
+    {
+      "benchmark_notes": [],
+      "id": "demo_quote_03",
+      "is_sample": true,
+      "sample_label": "SAMPLE - demo quote, not a real customer quote",
+      "source_label": "Chain Auto Shop Quote (Sample)",
+      "source_type": "chain",
+      "share_card_source_label": "Chain Auto Shop Quote (Sample)",
+      "job": "A/C compressor replacement",
+      "repair_ids": [
+        "ac_compressor"
+      ],
+      "vehicle": {
+        "year": 2017,
+        "make": "Ford",
+        "model": "Escape"
+      },
+      "zip": "91761",
+      "city": "Ontario",
+      "region": "Inland Empire",
+      "quoted_price_usd": 1890,
+      "line_items": [
+        {
+          "label": "A/C compressor",
+          "amount_usd": 890
+        },
+        {
+          "label": "Labor (3.5 hrs)",
+          "amount_usd": 665
+        },
+        {
+          "label": "Evacuate & recharge",
+          "amount_usd": 245
+        },
+        {
+          "label": "Shop supplies",
+          "amount_usd": 90
+        }
+      ],
+      "fair_range_usd": {
+        "low": 1125,
+        "high": 1530
+      },
+      "fair_range_basis": {
+        "method": "direct from benchmark file",
+        "repair_id": "ac_compressor",
+        "variant_id": null,
+        "field": "ieOcIndependentFairRange",
+        "source_type": "modeled"
+      },
+      "overcharge_amount_usd": 360,
+      "overcharge_pct_above_fair_high": 23.5,
+      "grade": "C",
+      "verdict": "Slightly High",
+      "flagged_items": [
+        {
+          "rule_id": "ca_shop_supplies_misc",
+          "severity": "red",
+          "line_item": "Shop supplies",
+          "amount_usd": 90,
+          "pushback": "California doesn't allow a generic shop supplies or miscellaneous charge. Which supplies were used on my car?"
+        },
+        {
+          "rule_id": "ac_recharge_upsell",
+          "severity": "yellow",
+          "line_item": "Evacuate & recharge (may duplicate compressor labor)",
+          "amount_usd": 245,
+          "pushback": "Was a leak test done, and is the recharge labor counted once?"
+        }
+      ],
+      "sample_bids": [
+        {
+          "shop_id": "shop_011",
+          "shop_name": "Gearshift Mobile Mechanics",
+          "shop_type": "Mobile Mechanic",
+          "city": "Corona",
+          "rating": 5.0,
+          "review_count": 65,
+          "is_mobile": true,
+          "bid_price_usd": 1320,
+          "earliest_slot": "Tomorrow",
+          "warranty": "12 mo / 12k mi",
+          "note": "Mobile A/C repair at your home or work.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 570
+        },
+        {
+          "shop_id": "shop_014",
+          "shop_name": "Mota Auto Repair",
+          "shop_type": "Independent Auto Repair",
+          "city": "Corona",
+          "rating": 4.9,
+          "review_count": 710,
+          "is_mobile": false,
+          "bid_price_usd": 1395,
+          "earliest_slot": "This Week",
+          "warranty": "12 mo / 12k mi",
+          "note": "Compressor + leak check + recharge.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 495
+        }
+      ]
+    },
+    {
+      "benchmark_notes": [
+        "Fair range is the sum of the battery and starter dealership ranges; the benchmark file has no combined battery + starter row."
+      ],
+      "id": "demo_quote_04",
+      "is_sample": true,
+      "sample_label": "SAMPLE - demo quote, not a real customer quote",
+      "source_label": "Dealership Service Quote (Sample)",
+      "source_type": "dealership",
+      "share_card_source_label": "Dealership Service Quote (Sample)",
+      "job": "Battery + starter replacement",
+      "repair_ids": [
+        "battery",
+        "starter"
+      ],
+      "vehicle": {
+        "year": 2015,
+        "make": "Nissan",
+        "model": "Altima"
+      },
+      "zip": "92683",
+      "city": "Westminster",
+      "region": "Orange County",
+      "quoted_price_usd": 2790,
+      "line_items": [
+        {
+          "label": "Battery",
+          "amount_usd": 410
+        },
+        {
+          "label": "Battery registration / programming",
+          "amount_usd": 120
+        },
+        {
+          "label": "Starter (OEM)",
+          "amount_usd": 980
+        },
+        {
+          "label": "Starter labor (2.8 hrs)",
+          "amount_usd": 700
+        },
+        {
+          "label": "No-start diagnostic",
+          "amount_usd": 275
+        },
+        {
+          "label": "Miscellaneous",
+          "amount_usd": 65
+        },
+        {
+          "label": "Battery installation labor",
+          "amount_usd": 240
+        }
+      ],
+      "fair_range_usd": {
+        "low": 1640,
+        "high": 3385
+      },
+      "fair_range_basis": {
+        "method": "sum of two benchmark dealership ranges (no combined benchmark row exists)",
+        "components": [
+          {
+            "repair_id": "battery",
+            "field": "dealershipRange",
+            "low": 715,
+            "high": 1275
+          },
+          {
+            "repair_id": "starter",
+            "field": "dealershipRange",
+            "low": 925,
+            "high": 2110
+          }
+        ]
+      },
+      "overcharge_amount_usd": 0,
+      "overcharge_pct_above_fair_high": 0.0,
+      "grade": "A",
+      "verdict": "Fair Deal",
+      "flagged_items": [
+        {
+          "rule_id": "battery_registration",
+          "severity": "yellow",
+          "line_item": "Battery registration / programming",
+          "amount_usd": 120,
+          "pushback": "Does my car require battery registration, and is that included?"
+        },
+        {
+          "rule_id": "ca_shop_supplies_misc",
+          "severity": "red",
+          "line_item": "Miscellaneous",
+          "amount_usd": 65,
+          "pushback": "California doesn't allow a generic shop supplies or miscellaneous charge. Which supplies were used on my car?"
+        },
+        {
+          "rule_id": "diagnostic_fee",
+          "severity": "yellow",
+          "line_item": "No-start diagnostic",
+          "amount_usd": 275,
+          "pushback": "What does the diagnostic fee include, and is it credited toward the repair if I approve it?"
+        }
+      ],
+      "sample_bids": [
+        {
+          "shop_id": "shop_002",
+          "shop_name": "Héctor's Mobile Mechanic",
+          "shop_type": "Mobile Mechanic",
+          "city": "Santa Ana",
+          "rating": 4.8,
+          "review_count": 194,
+          "is_mobile": true,
+          "bid_price_usd": 1540,
+          "earliest_slot": "Today",
+          "warranty": "12 mo / 12k mi",
+          "note": "Mobile battery + starter swap.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1250
+        },
+        {
+          "shop_id": "shop_022",
+          "shop_name": "The Auto Service",
+          "shop_type": "Independent Auto Repair",
+          "city": "Santa Ana",
+          "rating": 4.8,
+          "review_count": 735,
+          "is_mobile": false,
+          "bid_price_usd": 1620,
+          "earliest_slot": "Tomorrow",
+          "warranty": "12 mo / 12k mi",
+          "note": "New battery and starter, tested.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1170
+        },
+        {
+          "shop_id": "shop_003",
+          "shop_name": "Laoretti's Mobile Mechanic",
+          "shop_type": "Mobile Mechanic",
+          "city": "Anaheim",
+          "rating": 4.6,
+          "review_count": 195,
+          "is_mobile": true,
+          "bid_price_usd": 1580,
+          "earliest_slot": "Today",
+          "warranty": "12 mo / 12k mi",
+          "note": "Comes to you; no tow needed.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 1210
+        }
+      ]
+    },
+    {
+      "benchmark_notes": [],
+      "id": "demo_quote_05",
+      "is_sample": true,
+      "sample_label": "SAMPLE - demo quote, not a real customer quote",
+      "source_label": "Dealership Service Quote (Sample)",
+      "source_type": "dealership",
+      "share_card_source_label": "Dealership Service Quote (Sample)",
+      "job": "Catalytic converter replacement",
+      "repair_ids": [
+        "catalytic_converter"
+      ],
+      "vehicle": {
+        "year": 2014,
+        "make": "Honda",
+        "model": "Accord"
+      },
+      "zip": "92335",
+      "city": "Fontana",
+      "region": "Inland Empire",
+      "quoted_price_usd": 6200,
+      "line_items": [
+        {
+          "label": "Catalytic converter (OEM)",
+          "amount_usd": 3950
+        },
+        {
+          "label": "Labor (3.0 hrs)",
+          "amount_usd": 750
+        },
+        {
+          "label": "Exhaust gaskets & hardware",
+          "amount_usd": 310
+        },
+        {
+          "label": "Check engine diagnostic",
+          "amount_usd": 190
+        },
+        {
+          "label": "Shop supplies",
+          "amount_usd": 110
+        },
+        {
+          "label": "O2 sensor (added)",
+          "amount_usd": 890
+        }
+      ],
+      "fair_range_usd": {
+        "low": 2500,
+        "high": 4500
+      },
+      "fair_range_basis": {
+        "method": "direct from benchmark file",
+        "repair_id": "catalytic_converter",
+        "variant_id": null,
+        "field": "dealershipRange",
+        "source_type": "sourced"
+      },
+      "overcharge_amount_usd": 1700,
+      "overcharge_pct_above_fair_high": 37.8,
+      "grade": "D",
+      "verdict": "Overcharged",
+      "flagged_items": [
+        {
+          "rule_id": "ca_shop_supplies_misc",
+          "severity": "red",
+          "line_item": "Shop supplies",
+          "amount_usd": 110,
+          "pushback": "California doesn't allow a generic shop supplies or miscellaneous charge. Which supplies were used on my car?"
+        },
+        {
+          "rule_id": "carb_compliant_converter",
+          "severity": "yellow",
+          "line_item": "Catalytic converter (CARB compliance not stated)",
+          "amount_usd": 3950,
+          "pushback": "Is this converter CARB-compliant for my car?"
+        },
+        {
+          "rule_id": "parts_matrix_inflation",
+          "severity": "yellow",
+          "line_item": "O2 sensor (added)",
+          "amount_usd": 890,
+          "pushback": "What brand and part number is this, and is it OEM or aftermarket?"
+        }
+      ],
+      "sample_bids": [
+        {
+          "shop_id": "shop_006",
+          "shop_name": "Autoscope Mobile Auto Repair",
+          "shop_type": "Mobile Mechanic",
+          "city": "Redlands",
+          "rating": 4.8,
+          "review_count": 158,
+          "is_mobile": true,
+          "bid_price_usd": 2450,
+          "earliest_slot": "This Week",
+          "warranty": "12 mo / 12k mi",
+          "note": "CARB-compliant converter, written warranty.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 3750
+        },
+        {
+          "shop_id": "shop_016",
+          "shop_name": "The Tune Up Clinic",
+          "shop_type": "Independent Auto Repair",
+          "city": "Redlands",
+          "rating": 4.9,
+          "review_count": 665,
+          "is_mobile": false,
+          "bid_price_usd": 2520,
+          "earliest_slot": "This Week",
+          "warranty": "12 mo / 12k mi",
+          "note": "CARB-compliant converter + O2 check.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 3680
+        }
+      ]
+    },
+    {
+      "benchmark_notes": [
+        "The benchmark file has no verified price for the combined timing belt kit & water pump job (variant timing_belt_water_pump is null), so this sample uses timing belt replacement and its timing_belt range."
+      ],
+      "id": "demo_quote_06",
+      "is_sample": true,
+      "sample_label": "SAMPLE - demo quote, not a real customer quote",
+      "source_label": "Independent Auto Shop Quote (Sample)",
+      "source_type": "independent",
+      "share_card_source_label": "Independent Auto Shop Quote (Sample)",
+      "job": "Timing belt replacement",
+      "repair_ids": [
+        "timing_belt"
+      ],
+      "vehicle": {
+        "year": 2013,
+        "make": "Subaru",
+        "model": "Outback"
+      },
+      "zip": "92648",
+      "city": "Huntington Beach",
+      "region": "Orange County",
+      "quoted_price_usd": 1620,
+      "line_items": [
+        {
+          "label": "Timing belt kit - parts",
+          "amount_usd": 520
+        },
+        {
+          "label": "Timing belt labor (5.0 hrs)",
+          "amount_usd": 950
+        },
+        {
+          "label": "Shop supplies",
+          "amount_usd": 60
+        },
+        {
+          "label": "Coolant (included with job)",
+          "amount_usd": 90
+        }
+      ],
+      "fair_range_usd": {
+        "low": 1030,
+        "high": 1500
+      },
+      "fair_range_basis": {
+        "method": "direct from benchmark file",
+        "repair_id": "timing_belt",
+        "variant_id": null,
+        "field": "ieOcIndependentFairRange",
+        "source_type": "modeled"
+      },
+      "overcharge_amount_usd": 120,
+      "overcharge_pct_above_fair_high": 8.0,
+      "grade": "B",
+      "verdict": "Slightly High",
+      "flagged_items": [
+        {
+          "rule_id": "ca_shop_supplies_misc",
+          "severity": "red",
+          "line_item": "Shop supplies",
+          "amount_usd": 60,
+          "pushback": "California doesn't allow a generic shop supplies or miscellaneous charge. Which supplies were used on my car?"
+        },
+        {
+          "rule_id": "timing_kit_scope",
+          "severity": "yellow",
+          "line_item": "Timing belt kit (water pump, tensioner, seals not stated)",
+          "amount_usd": 520,
+          "pushback": "Does this timing belt quote include the water pump, tensioner and seals?"
+        }
+      ],
+      "sample_bids": [
+        {
+          "shop_id": "shop_021",
+          "shop_name": "Doctor J Automotive",
+          "shop_type": "Independent Auto Repair",
+          "city": "Huntington Beach",
+          "rating": 4.9,
+          "review_count": 777,
+          "is_mobile": false,
+          "bid_price_usd": 1380,
+          "earliest_slot": "This Week",
+          "warranty": "24 mo / 24k mi",
+          "note": "Timing belt kit; scope listed in writing.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 240
+        },
+        {
+          "shop_id": "shop_020",
+          "shop_name": "Main Auto Care",
+          "shop_type": "Independent Auto Repair",
+          "city": "Orange",
+          "rating": 4.9,
+          "review_count": 782,
+          "is_mobile": false,
+          "bid_price_usd": 1420,
+          "earliest_slot": "This Week",
+          "warranty": "12 mo / 12k mi",
+          "note": "Timing belt service.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 200
+        }
+      ]
+    },
+    {
+      "benchmark_notes": [],
+      "id": "demo_quote_07",
+      "is_sample": true,
+      "sample_label": "SAMPLE - demo quote, not a real customer quote",
+      "source_label": "Dealership Service Quote (Sample)",
+      "source_type": "dealership",
+      "share_card_source_label": "Dealership Service Quote (Sample)",
+      "job": "Transmission fluid flush",
+      "repair_ids": [
+        "transmission_fluid_service"
+      ],
+      "vehicle": {
+        "year": 2020,
+        "make": "Toyota",
+        "model": "RAV4"
+      },
+      "zip": "92880",
+      "city": "Eastvale",
+      "region": "Inland Empire",
+      "quoted_price_usd": 640,
+      "line_items": [
+        {
+          "label": "Transmission fluid flush",
+          "amount_usd": 395
+        },
+        {
+          "label": "Transmission fluid",
+          "amount_usd": 160
+        },
+        {
+          "label": "Fuel induction service (added)",
+          "amount_usd": 85
+        }
+      ],
+      "fair_range_usd": {
+        "low": 490,
+        "high": 975
+      },
+      "fair_range_basis": {
+        "method": "direct from benchmark file",
+        "repair_id": "oil_and_fluid_services",
+        "variant_id": "transmission_fluid_service",
+        "field": "dealershipRange",
+        "source_type": "modeled"
+      },
+      "overcharge_amount_usd": 0,
+      "overcharge_pct_above_fair_high": 0.0,
+      "grade": "A",
+      "verdict": "Fair Deal",
+      "flagged_items": [
+        {
+          "rule_id": "unrequested_flush",
+          "severity": "yellow",
+          "line_item": "Fuel induction service (added)",
+          "amount_usd": 85,
+          "pushback": "Is this flush on my manufacturer's maintenance schedule? I'd like to see the interval."
+        }
+      ],
+      "sample_bids": [
+        {
+          "shop_id": "shop_018",
+          "shop_name": "Diversified Auto Repair",
+          "shop_type": "Independent Auto Repair",
+          "city": "Murrieta",
+          "rating": 4.9,
+          "review_count": 347,
+          "is_mobile": false,
+          "bid_price_usd": 360,
+          "earliest_slot": "Tomorrow",
+          "warranty": "Service guarantee",
+          "note": "Transmission fluid service per factory spec.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 280
+        },
+        {
+          "shop_id": "shop_017",
+          "shop_name": "Jim's Auto Repair",
+          "shop_type": "Independent Auto Repair",
+          "city": "Riverside",
+          "rating": 4.8,
+          "review_count": 453,
+          "is_mobile": false,
+          "bid_price_usd": 375,
+          "earliest_slot": "Today",
+          "warranty": "Service guarantee",
+          "note": "Drain & fill with OEM-spec fluid.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 265
+        }
+      ]
+    },
+    {
+      "benchmark_notes": [
+        "The spark_plugs_ignition_coils headline range covers spark plugs; the all-coils variant has no verified price, so this sample is spark plugs only."
+      ],
+      "id": "demo_quote_08",
+      "is_sample": true,
+      "sample_label": "SAMPLE - demo quote, not a real customer quote",
+      "source_label": "Chain Auto Shop Quote (Sample)",
+      "source_type": "chain",
+      "share_card_source_label": "Chain Auto Shop Quote (Sample)",
+      "job": "Spark plugs replacement",
+      "repair_ids": [
+        "spark_plugs_ignition_coils"
+      ],
+      "vehicle": {
+        "year": 2019,
+        "make": "Hyundai",
+        "model": "Elantra"
+      },
+      "zip": "92704",
+      "city": "Santa Ana",
+      "region": "Orange County",
+      "quoted_price_usd": 520,
+      "line_items": [
+        {
+          "label": "Spark plugs (4)",
+          "amount_usd": 180
+        },
+        {
+          "label": "Spark plug labor (1.2 hrs)",
+          "amount_usd": 228
+        },
+        {
+          "label": "Engine air filter (added)",
+          "amount_usd": 72
+        },
+        {
+          "label": "Shop supplies",
+          "amount_usd": 40
+        }
+      ],
+      "fair_range_usd": {
+        "low": 320,
+        "high": 450
+      },
+      "fair_range_basis": {
+        "method": "direct from benchmark file",
+        "repair_id": "spark_plugs_ignition_coils",
+        "variant_id": null,
+        "field": "ieOcIndependentFairRange",
+        "source_type": "modeled"
+      },
+      "overcharge_amount_usd": 70,
+      "overcharge_pct_above_fair_high": 15.6,
+      "grade": "C",
+      "verdict": "Slightly High",
+      "flagged_items": [
+        {
+          "rule_id": "ca_shop_supplies_misc",
+          "severity": "red",
+          "line_item": "Shop supplies",
+          "amount_usd": 40,
+          "pushback": "California doesn't allow a generic shop supplies or miscellaneous charge. Which supplies were used on my car?"
+        },
+        {
+          "rule_id": "early_filter_replacement",
+          "severity": "yellow",
+          "line_item": "Engine air filter (added)",
+          "amount_usd": 72,
+          "pushback": "How many miles are on this filter, and what does my maintenance schedule say?"
+        }
+      ],
+      "sample_bids": [
+        {
+          "shop_id": "shop_005",
+          "shop_name": "Santa Ana Mobile Mechanic",
+          "shop_type": "Mobile Mechanic",
+          "city": "Santa Ana",
+          "rating": 4.9,
+          "review_count": 44,
+          "is_mobile": true,
+          "bid_price_usd": 390,
+          "earliest_slot": "Today",
+          "warranty": "12 mo / 12k mi",
+          "note": "Mobile spark plug replacement.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 130
+        },
+        {
+          "shop_id": "shop_024",
+          "shop_name": "Lawrence Auto Repair",
+          "shop_type": "Independent Auto Repair",
+          "city": "Anaheim",
+          "rating": 4.9,
+          "review_count": 279,
+          "is_mobile": false,
+          "bid_price_usd": 410,
+          "earliest_slot": "Tomorrow",
+          "warranty": "12 mo / 12k mi",
+          "note": "OEM-spec plugs.",
+          "is_sample": true,
+          "sample_note": "Simulated demo bid. This shop did not submit it.",
+          "savings_vs_quote_usd": 110
+        }
+      ]
+    }
+  ]
+}

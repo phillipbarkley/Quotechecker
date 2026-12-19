@@ -61,7 +61,9 @@ export function MechanicPublic({ id }: { id: string }) {
         <p className="section-label">Shop details</p>
         <p>{mechanic.bio || "This shop has not added a bio yet."}</p>
         <p className="muted">
-          {mechanic.specialties.join(" · ") || "General repair"} · {money(mechanic.hourlyRate)}/hr · {mechanic.warranty}
+          {mechanic.specialties.join(" · ") || "General repair"}
+          {mechanic.hourlyRate ? ` · ${money(mechanic.hourlyRate)}/hr` : ""}
+          {mechanic.warranty ? ` · ${mechanic.warranty}` : ""}
         </p>
         <p className="muted">
           {mechanic.phone} {mechanic.website ? `· ${mechanic.website}` : ""}

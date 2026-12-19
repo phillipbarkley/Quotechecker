@@ -14,13 +14,34 @@ const bebas = Bebas_Neue({
   variable: "--font-bebas",
 });
 
+const siteTitle = "QuoteChecker — Don't Overpay for Car Repairs";
+const siteDescription =
+  "Scan a dealership or shop repair quote, see the overcharge against Inland Empire and Orange County benchmarks, and get local mechanics to beat the price.";
+
 export const metadata: Metadata = {
-  title: "QuoteChecker",
-  description:
-    "Check a dealership repair quote, see the overcharge, and have local mechanics beat the price.",
-  icons: { icon: "/favicon.svg" },
+  metadataBase: new URL(process.env.QUOTECHECKER_PUBLIC_URL || "http://127.0.0.1:3000"),
+  title: siteTitle,
+  description: siteDescription,
+  applicationName: "QuoteChecker",
+  icons: {
+    icon: [{ url: "/app-icon.png", type: "image/png", sizes: "512x512" }],
+    apple: [{ url: "/app-icon.png", sizes: "512x512" }],
+  },
   manifest: "/manifest.json",
   appleWebApp: { capable: true, title: "QuoteChecker", statusBarStyle: "black-translucent" },
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    type: "website",
+    siteName: "QuoteChecker",
+    images: [{ url: "/og-preview.png", width: 1200, height: 630, alt: siteTitle }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    images: ["/og-preview.png"],
+  },
 };
 
 export const viewport: Viewport = {

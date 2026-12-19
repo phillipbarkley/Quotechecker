@@ -88,6 +88,7 @@ export function FeedClient() {
             {item.vehicle} · {item.repairType}
           </strong>
           <p className="muted">
+            {item.isSample ? "Sample · " : ""}
             {item.city} · {item.zipPrefix} · {item.headline}
           </p>
           {item.quotedTotal && item.winningBid ? (

@@ -49,7 +49,7 @@ async function drawScorecardPng(quote: StoredQuote, referral: string): Promise<B
   ctx.font = "500 26px sans-serif";
   ctx.fillText("Checked free on QuoteChecker", 72, 1760);
   ctx.fillText(`quotechecker.app/?ref=${referral}`, 72, 1810);
-  ctx.fillText("Informational estimate only · Original shop name omitted", 72, 1860);
+  ctx.fillText("QuoteChecker • Regional price benchmark only • Not an official repair quote", 72, 1860);
   return await new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("PNG failed"))), "image/png");
   });
@@ -216,9 +216,7 @@ export function ShareCard({ quoteId }: { quoteId: string }) {
             Got a quote? <span>Snap it free.</span>
           </div>
           <p>Checked free on QuoteChecker · {code}</p>
-          <p className="story-watermark">
-            Informational estimate only · Original shop name omitted · Final pricing is confirmed with a licensed shop
-          </p>
+          <p className="story-watermark">QuoteChecker • Regional price benchmark only • Not an official repair quote</p>
         </footer>
       </article>
       <button className="btn btn-primary" type="button" onClick={shareCard} style={{ marginTop: 16 }}>
