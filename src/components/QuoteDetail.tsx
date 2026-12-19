@@ -77,6 +77,7 @@ export function QuoteDetail({ quoteId }: { quoteId: string }) {
         <p>
           ZIP {quote.zip} · {job ? `${bids.length} shop bids` : "Waiting for local bids"}
         </p>
+        <p className="muted">You pay the shop directly. QuoteChecker never collects repair payments.</p>
       </section>
 
       <section className="card">

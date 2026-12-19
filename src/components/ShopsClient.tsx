@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { money, vehicleLabel } from "@/lib/format";
 import { StepGuide } from "@/components/StepGuide";
+import { TrustHighlights } from "@/components/TrustHighlights";
 import type { JobDetail } from "@/lib/types";
 
 export function ShopsClient() {
@@ -38,6 +39,8 @@ export function ShopsClient() {
         </h1>
         <p>Pick a local job and send a lower bid in a few taps.</p>
       </section>
+
+      <TrustHighlights audience="shop" />
 
       <StepGuide
         title="How to Place a Bid — 3 Easy Steps"

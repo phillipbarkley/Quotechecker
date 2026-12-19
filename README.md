@@ -19,21 +19,16 @@ The app works with no external API keys. Optional live photo OCR:
 export OPENAI_API_KEY=sk-...
 ```
 
-## Demo accounts
+## Sample quote preview
 
-- Driver: `maya@quotechecker.app` / `demo1234`
-- Mechanic: `chris@quotechecker.app` / `demo1234`
-- Broker board: passcode `broker1234` on `/admin` or `/broker`
-
-Quick-login buttons are on `/login`.
+Tap **Try a Sample Quote** on `/` or `/submit` to open a local Overcharge Scorecard preview. The illustrative sample is not saved to the live feed.
 
 ## Demo flow
 
-1. Tap a sample quote on the home screen. No account required.
-2. Open the 9:16 Overcharge Scorecard.
-3. Tap **Save to Garage & Get Local Bids** and sign in.
-4. Compare bids, message a shop, accept a bid, complete the job, and leave a review.
-5. Check `/feed`, `/mechanics/user_chris`, `/pro/dashboard`, and `/admin`.
+1. Submit a repair quote on `/submit`. No account required to get a tracking link.
+2. Open the quote tracking page and wait for local shop bids.
+3. Compare bids, accept a bid, and pay the shop directly.
+4. Shops can claim a profile on `/claim` and bid from `/shops`.
 
 Fair-price checks use the IE/OC `repair-benchmarks.json` dataset and California BAR junk-fee rules. They are informational estimates. QuoteChecker never collects driver repair payments, and public scorecards omit the original shop name. Final repair pricing is confirmed directly with the chosen licensed shop or mechanic.
 

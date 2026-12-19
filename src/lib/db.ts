@@ -1603,6 +1603,7 @@ export function listFeed(filters?: { repairType?: string; region?: string; sort?
   });
 
   return quotes
+    .filter((item) => !item.isSample)
     .filter((item) => {
       if (filters?.region && filters.region !== "all") {
         if (filters.region === "IE / OC") {
