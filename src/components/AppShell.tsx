@@ -55,6 +55,7 @@ export function AppShell({
       <main className="page-main">{children}</main>
       <Disclaimer />
       <footer className="site-footer">
+        <Link href="/cost">Repair Costs</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
       </footer>
