@@ -1,0 +1,78 @@
+export type Lang = "en" | "es";
+
+const STRINGS = {
+  en: {
+    scan: "Scan",
+    feed: "Feed",
+    bids: "Bids",
+    garage: "Garage",
+    snapQuote: "Snap or Upload Quote",
+    uploadPhoto: "Upload photo",
+    sampleQuotes: "Or tap a sample dealership quote",
+    checkQuote: "Check quote",
+    vinLookup: "Scan/Type VIN",
+    decodeVin: "Decode VIN",
+    fairRange: "Fair market range",
+    overchargedBy: "Overcharged by",
+    shareScorecard: "Share 9:16 scorecard",
+    getBids: "Get Vetted Bids to Beat",
+    zeroFee: "$0 Driver Fee",
+    zeroFeeDetail: "Free for Drivers — $0 Platform Fee, $0 Markup",
+    priceLock: "Price-Lock Honored",
+    barVerified: "CA BAR Verified",
+    bestValue: "Best Value",
+    lowestPrice: "Lowest Price",
+    fastestSlot: "Fastest Slot",
+    acceptBid: "Accept & Get Shop Contact",
+    payDirect: "You pay the shop directly after approving their written estimate on site — QuoteChecker never charges drivers.",
+    disclaimer:
+      "QuoteChecker provides independent market price estimates and connects drivers with independent local mechanics. Final repair pricing requires a written estimate directly from your chosen California BAR-registered repair dealer. QuoteChecker never collects repair payments.",
+    language: "EN / ES",
+    brokerOps: "Broker Ops",
+    referralImpact: "Your Viral Impact",
+    scanForCar: "Scan New Quote for This Car",
+    beatBy: "Beat by",
+    submitBid: "Submit bid",
+    complianceBid: "Shops use bid credits from Billing/Plans · Drivers pay $0 and pay the shop directly · Provide your standard CA BAR written estimate before starting work.",
+  },
+  es: {
+    scan: "Escanear",
+    feed: "Muro",
+    bids: "Ofertas",
+    garage: "Garaje",
+    snapQuote: "Tomar o subir cotización",
+    uploadPhoto: "Subir foto",
+    sampleQuotes: "O toca una cotización de muestra",
+    checkQuote: "Revisar cotización",
+    vinLookup: "Escanear/escribir VIN",
+    decodeVin: "Decodificar VIN",
+    fairRange: "Rango justo del mercado",
+    overchargedBy: "Sobrecargo de",
+    shareScorecard: "Compartir tarjeta 9:16",
+    getBids: "Pedir ofertas para mejorar",
+    zeroFee: "$0 cargo al conductor",
+    zeroFeeDetail: "Gratis para conductores — $0 de plataforma, $0 de recargo",
+    priceLock: "Precio bloqueado honrado",
+    barVerified: "CA BAR verificado",
+    bestValue: "Mejor valor",
+    lowestPrice: "Precio más bajo",
+    fastestSlot: "Horario más rápido",
+    acceptBid: "Aceptar y ver contacto del taller",
+    payDirect: "Usted paga al taller directamente después de aprobar su estimado escrito en el sitio — QuoteChecker nunca cobra a los conductores.",
+    disclaimer:
+      "QuoteChecker ofrece estimados independientes de precios de mercado y conecta a conductores con mecánicos locales. El precio final requiere un estimado escrito de su taller registrado ante BAR de California. QuoteChecker nunca cobra pagos de reparación.",
+    language: "EN / ES",
+    brokerOps: "Operaciones",
+    referralImpact: "Tu impacto viral",
+    scanForCar: "Escanear nueva cotización para este auto",
+    beatBy: "Mejorar en",
+    submitBid: "Enviar oferta",
+    complianceBid: "Los talleres usan créditos de oferta · El conductor paga $0 y paga al taller directamente · Entregue su estimado escrito CA BAR antes de empezar.",
+  },
+} as const;
+
+export type CopyKey = keyof typeof STRINGS.en;
+
+export function t(lang: Lang, key: CopyKey): string {
+  return STRINGS[lang][key];
+}

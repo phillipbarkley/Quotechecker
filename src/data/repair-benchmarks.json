@@ -1,0 +1,2976 @@
+{
+  "schemaVersion": "2.0.0",
+  "dataset": "quotechecker-repair-benchmarks",
+  "product": "QuoteChecker",
+  "previousName": "Beat My Quote Mechanic Broker",
+  "generated": "2026-12-18",
+  "currency": "USD",
+  "basedOn": "bmq-pricing-benchmarks-v1.json",
+  "conventions": {
+    "sourceType": "'sourced' = range published by a cited source; 'modeled' = derived by QuoteChecker from sourced inputs using the stated formula; 'unavailable' = no verified figure.",
+    "ranges": "low/high are USD totals before sales tax unless noted.",
+    "laborHours": "min/max = range for most vehicles; typical = typical flat-rate time."
+  },
+  "laborRates": {
+    "mechanical": {
+      "independent": {
+        "low": 135,
+        "high": 200,
+        "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+      },
+      "dealership": {
+        "low": 180,
+        "high": 250,
+        "note": "California dealer range (secondary source); luxury dealers $200-$300"
+      },
+      "unit": "USD_per_hour",
+      "sourceIds": [
+        "myautoshoppro_ca",
+        "fullsaturday_ca",
+        "towratings",
+        "perry",
+        "perry2"
+      ]
+    },
+    "bodyPaint": {
+      "independent": {
+        "low": 68,
+        "high": 125,
+        "note": "US median non-DRP body labor $68/hr (Who Pays for What?, Apr 2026); Los Angeles body shops $125-$175/hr"
+      },
+      "dealership": {
+        "low": null,
+        "high": null,
+        "note": "Dealer body-shop rates not surveyed separately (Car Service Costs)"
+      },
+      "unit": "USD_per_hour",
+      "sourceIds": [
+        "body_rates",
+        "la_paint",
+        "csc_paint"
+      ]
+    },
+    "baselines": [
+      {
+        "area": "US national",
+        "metric": "Average posted labor rate",
+        "value_usd_hr": 132,
+        "source": "tekmetric_2026"
+      },
+      {
+        "area": "US national",
+        "metric": "Median billed labor rate",
+        "value_usd_hr": 120,
+        "p25": 99,
+        "p75": 135,
+        "source": "ari_rates"
+      },
+      {
+        "area": "California",
+        "metric": "Average posted labor rate",
+        "value_usd_hr": 156,
+        "source": "tekmetric_2026"
+      },
+      {
+        "area": "California",
+        "metric": "Median billed labor rate (220 CA shops)",
+        "value_usd_hr": 135,
+        "average_usd_hr": 133,
+        "p25": 100,
+        "p75": 150,
+        "source": "ari_rates"
+      },
+      {
+        "area": "California",
+        "metric": "Most shops range",
+        "low": 135,
+        "high": 185,
+        "source": "myautoshoppro_ca",
+        "note": "National middle-half spread applied to the CA average"
+      },
+      {
+        "area": "California",
+        "metric": "AMN Labor Rate Tracker average (2025, 1,082 self-reporting shops)",
+        "value_usd_hr": 176,
+        "source": "fullsaturday_ca"
+      },
+      {
+        "area": "Los Angeles area",
+        "metric": "ARI median billed rate",
+        "value_usd_hr": 150,
+        "source": "myautoshoppro_ca"
+      }
+    ],
+    "flagThresholdsPolicyProposal": {
+      "basis": "BMQ policy proposal built on the sourced ranges above; tune with real IE/OC quotes.",
+      "inland_empire": {
+        "fair_max": 185,
+        "yellow_max": 220
+      },
+      "orange_county": {
+        "fair_max": 200,
+        "yellow_max": 240
+      },
+      "us_national_independent": {
+        "fair_max": 160,
+        "yellow_max": 190
+      },
+      "dealership_mainstream": {
+        "fair_max": 250,
+        "yellow_max": 280
+      },
+      "rule": "quoted labor rate <= fair_max: fair; <= yellow_max: yellow flag; above yellow_max: red flag. European/luxury specialists and dealers can legitimately sit higher; apply segment."
+    }
+  },
+  "dealerModel": {
+    "formula": "dealership low = IE/OC independent low / 0.65; dealership high = IE/OC independent high / 0.40",
+    "basis": "PulsCar 2026: established independents are 35-60% cheaper than dealerships on total bill.",
+    "sourceIds": [
+      "pulscar"
+    ]
+  },
+  "repairs": [
+    {
+      "rank": 1,
+      "id": "front_brake_pads_rotors",
+      "name": "Front brake pads & rotors (one axle)",
+      "category": "brakes",
+      "ieOcIndependentFairRange": {
+        "low": 310,
+        "high": 580,
+        "sourceType": "modeled",
+        "basis": "BMQ model: ARI US middle-half invoice range x (CA $156 / US $132 = 1.182). Used for both IE and OC; OC likely toward the top."
+      },
+      "dealershipRange": {
+        "low": 700,
+        "high": 1200,
+        "sourceType": "sourced",
+        "basis": "PulsCar 2026 repair-by-repair table: brake pads + rotors (one axle), dealership $700-$1,200",
+        "scope": "US",
+        "sourceIds": [
+          "pulscar"
+        ]
+      },
+      "laborHours": {
+        "min": 1.8,
+        "typical": 1.8,
+        "max": 2.3,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "parts_matrix_inflation",
+        "brake_upsell_rotors",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [
+        "IE/OC independent range is ARI middle-half invoices ($261-$490) scaled by 1.182. RepairPal pads-only page: $335-$394 US."
+      ],
+      "v1Ids": [
+        "front_brake_pads_rotors",
+        "front_brake_pads"
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "rear_brake_pads_rotors",
+      "name": "Rear brake pads & rotors (one axle)",
+      "category": "brakes",
+      "ieOcIndependentFairRange": {
+        "low": 330,
+        "high": 595,
+        "sourceType": "modeled",
+        "basis": "BMQ model: ARI US middle-half invoice range x (CA $156 / US $132 = 1.182). Used for both IE and OC; OC likely toward the top."
+      },
+      "dealershipRange": {
+        "low": 510,
+        "high": 1490,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 1.8,
+        "typical": 1.8,
+        "max": 2.3,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "parts_matrix_inflation",
+        "brake_upsell_rotors",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "rear_brake_shoes",
+          "name": "Rear brake shoes (drum)",
+          "ieOcIndependentFairRange": {
+            "low": 345,
+            "high": 445,
+            "sourceType": "modeled",
+            "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+          },
+          "dealershipRange": {
+            "low": 530,
+            "high": 1110,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 1.5,
+            "typical": 1.5,
+            "max": 1.9,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        }
+      ],
+      "dealerRangeConflict": false,
+      "notes": [
+        "Rear drum brake shoes (RepairPal $314-$397 US; IE/OC model $345-$445) are a separate configuration."
+      ],
+      "v1Ids": [
+        "rear_brake_pads_rotors",
+        "rear_brake_shoes"
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "alternator",
+      "name": "Alternator replacement",
+      "category": "electrical",
+      "ieOcIndependentFairRange": {
+        "low": 845,
+        "high": 1140,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 850,
+        "high": 1400,
+        "sourceType": "sourced",
+        "basis": "PulsCar 2026: alternator replacement, dealership $850-$1,400",
+        "scope": "US",
+        "sourceIds": [
+          "pulscar"
+        ]
+      },
+      "laborHours": {
+        "min": 1.2,
+        "typical": 1.5,
+        "max": 2.3,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "reman_vs_new_pricing",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "alternator"
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "starter",
+      "name": "Starter replacement",
+      "category": "electrical",
+      "ieOcIndependentFairRange": {
+        "low": 600,
+        "high": 845,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 925,
+        "high": 2110,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 1.2,
+        "typical": 1.5,
+        "max": 2.5,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "reman_vs_new_pricing",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "starter"
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "serpentine_belt_tensioner",
+      "name": "Serpentine belt & tensioner",
+      "category": "engine",
+      "ieOcIndependentFairRange": {
+        "low": 170,
+        "high": 235,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 260,
+        "high": 590,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 0.5,
+        "typical": 0.6,
+        "max": 0.8,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "belt_tensioner_upsell",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "serpentine_belt",
+          "name": "Serpentine belt only",
+          "ieOcIndependentFairRange": {
+            "low": 170,
+            "high": 235,
+            "sourceType": "modeled",
+            "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+          },
+          "dealershipRange": {
+            "low": 260,
+            "high": 590,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 0.5,
+            "typical": 0.6,
+            "max": 0.8,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        },
+        {
+          "id": "serpentine_belt_tensioner_only",
+          "name": "Belt tensioner (includes belt removal)",
+          "ieOcIndependentFairRange": {
+            "low": 360,
+            "high": 445,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: RepairPal drive belt tensioner parts + labor x (California $156 / US $132 = 1.182)"
+          },
+          "dealershipRange": {
+            "low": 555,
+            "high": 1110,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 1.0,
+            "typical": 1.2,
+            "max": 1.5,
+            "basis": "Free Labor Times: Serpentine Belt Tensioner",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          },
+          "usReference": {
+            "source": "RepairPal drive belt tensioner",
+            "totalLow": 338,
+            "totalHigh": 413,
+            "laborLow": 124,
+            "laborHigh": 181,
+            "partsLow": 215,
+            "partsHigh": 231
+          }
+        }
+      ],
+      "dealerRangeConflict": false,
+      "notes": [
+        "Headline range is the serpentine belt alone. Tensioner (RepairPal drive belt tensioner $338-$413 US) and the combined job are variants. The tensioner job already includes removing the belt, so belt + tensioner should not be billed as two full jobs."
+      ],
+      "v1Ids": [
+        "serpentine_belt"
+      ]
+    },
+    {
+      "rank": 6,
+      "id": "battery",
+      "name": "Battery replacement",
+      "category": "electrical",
+      "ieOcIndependentFairRange": {
+        "low": 465,
+        "high": 510,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 715,
+        "high": 1275,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'.",
+        "sourcedReference": {
+          "low": 280,
+          "high": 450,
+          "basis": "PulsCar 2026: battery replacement, dealership $280-$450",
+          "sourceIds": [
+            "pulscar"
+          ]
+        }
+      },
+      "laborHours": {
+        "min": 0.3,
+        "typical": 0.4,
+        "max": 0.6,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "battery_registration",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [
+        "PulsCar's published dealer range ($280-$450) sits below RepairPal's independent average ($456-$493 US) and ARI's median ($295), so it conflicts with the independent data. The dealer range here is modeled instead, and the PulsCar figure is kept as sourcedReference."
+      ],
+      "v1Ids": [
+        "battery"
+      ]
+    },
+    {
+      "rank": 7,
+      "id": "ac_compressor",
+      "name": "A/C compressor replacement",
+      "category": "hvac",
+      "ieOcIndependentFairRange": {
+        "low": 1125,
+        "high": 1530,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 1400,
+        "high": 2400,
+        "sourceType": "sourced",
+        "basis": "PulsCar 2026: AC compressor replacement, dealership $1,400-$2,400",
+        "scope": "US",
+        "sourceIds": [
+          "pulscar"
+        ]
+      },
+      "laborHours": {
+        "min": 2.0,
+        "typical": 2.5,
+        "max": 3.5,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "ac_recharge_upsell",
+        "overlapping_labor",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "ac_compressor"
+      ]
+    },
+    {
+      "rank": 8,
+      "id": "water_pump",
+      "name": "Water pump replacement",
+      "category": "cooling",
+      "ieOcIndependentFairRange": {
+        "low": 960,
+        "high": 1230,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 1475,
+        "high": 3075,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 2.5,
+        "typical": 3.0,
+        "max": 4.5,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "water_pump"
+      ]
+    },
+    {
+      "rank": 9,
+      "id": "timing_belt",
+      "name": "Timing belt replacement",
+      "category": "engine",
+      "ieOcIndependentFairRange": {
+        "low": 1030,
+        "high": 1500,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 1400,
+        "high": 2200,
+        "sourceType": "sourced",
+        "basis": "PulsCar 2026: timing belt replacement, dealership $1,400-$2,200",
+        "scope": "US",
+        "sourceIds": [
+          "pulscar"
+        ]
+      },
+      "laborHours": {
+        "min": 3.5,
+        "typical": 3.7,
+        "max": 5.1,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "timing_kit_scope",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "timing_belt_water_pump",
+          "name": "Timing belt kit & water pump",
+          "ieOcIndependentFairRange": null,
+          "dealershipRange": null,
+          "laborHours": {
+            "min": 6.4,
+            "typical": 6.4,
+            "max": 7.2,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          },
+          "note": "No verified combined price found; timing belt alone starts at $918 (RepairPal US)."
+        }
+      ],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "timing_belt",
+        "timing_belt_water_pump"
+      ]
+    },
+    {
+      "rank": 10,
+      "id": "spark_plugs_ignition_coils",
+      "name": "Spark plugs & ignition coils",
+      "category": "engine",
+      "ieOcIndependentFairRange": {
+        "low": 320,
+        "high": 450,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 490,
+        "high": 1125,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 0.8,
+        "typical": 1.0,
+        "max": 1.5,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "coil_upsell",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "spark_plugs",
+          "name": "Spark plugs",
+          "ieOcIndependentFairRange": {
+            "low": 320,
+            "high": 450,
+            "sourceType": "modeled",
+            "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+          },
+          "dealershipRange": {
+            "low": 490,
+            "high": 1125,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 0.8,
+            "typical": 1.0,
+            "max": 1.5,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        },
+        {
+          "id": "ignition_coil_single",
+          "name": "Ignition coil (one)",
+          "ieOcIndependentFairRange": {
+            "low": 250,
+            "high": 340,
+            "sourceType": "modeled",
+            "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+          },
+          "dealershipRange": {
+            "low": 385,
+            "high": 850,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 0.4,
+            "typical": 0.5,
+            "max": 0.5,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        },
+        {
+          "id": "ignition_coils_all",
+          "name": "Ignition coils (all)",
+          "ieOcIndependentFairRange": null,
+          "dealershipRange": null,
+          "laborHours": {
+            "min": 1.5,
+            "typical": 1.8,
+            "max": 2.2,
+            "basis": "Free Labor Times: Ignition Coils - All",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          },
+          "note": "No verified price found for replacing all coils."
+        }
+      ],
+      "dealerRangeConflict": false,
+      "notes": [
+        "Headline range is spark plugs. Single coil and all-coils labor are variants. Coils lift out to reach the plugs, so coils replaced with plugs add almost no labor."
+      ],
+      "v1Ids": [
+        "spark_plugs",
+        "ignition_coil"
+      ]
+    },
+    {
+      "rank": 11,
+      "id": "shocks_struts",
+      "name": "Shocks / struts (pair)",
+      "category": "suspension",
+      "ieOcIndependentFairRange": {
+        "low": 1205,
+        "high": 1440,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 1855,
+        "high": 3600,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'. RepairPal strut pricing is well above ARI invoice medians; dealer model inherits that."
+      },
+      "laborHours": {
+        "min": 2.0,
+        "typical": 2.5,
+        "max": 3.3,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "alignment_after_suspension",
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "front_struts_pair",
+          "name": "Front struts (pair)",
+          "ieOcIndependentFairRange": {
+            "low": 1205,
+            "high": 1440,
+            "sourceType": "modeled",
+            "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+          },
+          "dealershipRange": {
+            "low": 1855,
+            "high": 3600,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 2.0,
+            "typical": 2.5,
+            "max": 3.3,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        },
+        {
+          "id": "rear_shocks_pair",
+          "name": "Rear shocks (pair)",
+          "ieOcIndependentFairRange": {
+            "low": 300,
+            "high": 835,
+            "sourceType": "modeled",
+            "basis": "BMQ model: ARI US middle-half invoice range x (CA $156 / US $132 = 1.182). Used for both IE and OC; OC likely toward the top."
+          },
+          "dealershipRange": {
+            "low": 460,
+            "high": 2090,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 1.5,
+            "typical": 1.5,
+            "max": 1.9,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        }
+      ],
+      "dealerRangeConflict": false,
+      "notes": [
+        "Headline range is the front struts pair (RepairPal 'Suspension Shock or Strut Replacement' $1,144-$1,348 US). Rear shocks pair uses ARI invoices."
+      ],
+      "v1Ids": [
+        "front_struts_pair",
+        "rear_shocks_pair"
+      ]
+    },
+    {
+      "rank": 12,
+      "id": "wheel_bearing_hub",
+      "name": "Wheel bearing / hub (one wheel)",
+      "category": "suspension",
+      "ieOcIndependentFairRange": {
+        "low": 390,
+        "high": 565,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 650,
+        "high": 1100,
+        "sourceType": "sourced",
+        "basis": "PulsCar 2026: wheel bearing (one), dealership $650-$1,100",
+        "scope": "US",
+        "sourceIds": [
+          "pulscar"
+        ]
+      },
+      "laborHours": {
+        "min": 1.5,
+        "typical": 1.7,
+        "max": 2.3,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "wheel_bearing_hub"
+      ]
+    },
+    {
+      "rank": 13,
+      "id": "cv_axle",
+      "name": "CV axle replacement (one)",
+      "category": "drivetrain",
+      "ieOcIndependentFairRange": {
+        "low": 1320,
+        "high": 1440,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 2030,
+        "high": 3600,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'. RepairPal CV axle parts ($1,075) look OEM-level; ARI invoices median $395 (middle half $280-$653)."
+      },
+      "laborHours": {
+        "min": 1.8,
+        "typical": 1.8,
+        "max": 1.8,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "cv_boot_vs_axle",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [
+        "RepairPal US $1,283-$1,381 vs ARI median $395: large spread driven by OEM vs aftermarket/reman axle pricing."
+      ],
+      "v1Ids": [
+        "cv_axle"
+      ]
+    },
+    {
+      "rank": 14,
+      "id": "radiator",
+      "name": "Radiator replacement",
+      "category": "cooling",
+      "ieOcIndependentFairRange": {
+        "low": 1435,
+        "high": 1650,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 2210,
+        "high": 4125,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 1.5,
+        "typical": 2.5,
+        "max": 3.5,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "overlapping_labor",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "radiator"
+      ]
+    },
+    {
+      "rank": 15,
+      "id": "thermostat",
+      "name": "Thermostat replacement",
+      "category": "cooling",
+      "ieOcIndependentFairRange": {
+        "low": 650,
+        "high": 765,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 1000,
+        "high": 1910,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 0.8,
+        "typical": 1.2,
+        "max": 1.5,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "thermostat"
+      ]
+    },
+    {
+      "rank": 16,
+      "id": "control_arm_ball_joint",
+      "name": "Control arm / ball joint (one)",
+      "category": "suspension",
+      "ieOcIndependentFairRange": {
+        "low": 830,
+        "high": 970,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 1275,
+        "high": 2425,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 1.5,
+        "typical": 1.5,
+        "max": 2.0,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "alignment_after_suspension",
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "control_arm",
+          "name": "Control arm (one)",
+          "ieOcIndependentFairRange": {
+            "low": 830,
+            "high": 970,
+            "sourceType": "modeled",
+            "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+          },
+          "dealershipRange": {
+            "low": 1275,
+            "high": 2425,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 1.5,
+            "typical": 1.5,
+            "max": 2.0,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        },
+        {
+          "id": "ball_joint",
+          "name": "Ball joint (one)",
+          "ieOcIndependentFairRange": {
+            "low": 345,
+            "high": 510,
+            "sourceType": "modeled",
+            "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+          },
+          "dealershipRange": {
+            "low": 530,
+            "high": 1275,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 1.5,
+            "typical": 2.0,
+            "max": 2.6,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        }
+      ],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "control_arm",
+        "ball_joint"
+      ]
+    },
+    {
+      "rank": 17,
+      "id": "wheel_alignment",
+      "name": "Wheel alignment (four-wheel)",
+      "category": "suspension",
+      "ieOcIndependentFairRange": {
+        "low": 100,
+        "high": 175,
+        "sourceType": "sourced",
+        "basis": "Automobiles Illustrated (Oct 2026): independent shop four-wheel alignment $100-$175 (national; no IE/OC-specific figure found)"
+      },
+      "dealershipRange": {
+        "low": 150,
+        "high": 250,
+        "sourceType": "sourced",
+        "basis": "Automobiles Illustrated (Oct 2026): dealership alignment $150-$250, national dealership average about $183 (KBB data)",
+        "scope": "US",
+        "sourceIds": [
+          "align_compare"
+        ]
+      },
+      "laborHours": {
+        "min": 1.0,
+        "typical": 1.0,
+        "max": 1.3,
+        "basis": "Free Labor Times: Wheel Alignment",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "duplicate_alignment",
+        "adas_calibration_charge",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [
+        "RepairPal US alignment $186-$273. Independent four-wheel alignment $100-$175; chains: Firestone four-wheel $89-$130, Jiffy Lube per store $69.99-$179.99 (Automobiles Illustrated; FrontEndAlignmentCost.com). ARI median alignment invoice $100."
+      ],
+      "v1Ids": []
+    },
+    {
+      "rank": 18,
+      "id": "oil_and_fluid_services",
+      "name": "Oil change & fluid services",
+      "category": "maintenance",
+      "ieOcIndependentFairRange": {
+        "low": 80,
+        "high": 135,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: ARI oil change middle-half invoices ($67-$115) x (California $156 / US $132 = 1.182)"
+      },
+      "dealershipRange": {
+        "low": 90,
+        "high": 170,
+        "sourceType": "sourced",
+        "basis": "Fixxr 2026 oil change table: dealership full synthetic $90-$170 (independent $65-$125)",
+        "scope": "US",
+        "sourceIds": [
+          "fixxr_oil"
+        ]
+      },
+      "laborHours": {
+        "min": 0.3,
+        "typical": 0.4,
+        "max": 0.6,
+        "basis": "Free Labor Times: Oil Change",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "unrequested_flush",
+        "maintenance_upsell_bundle",
+        "oil_interval",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "oil_change",
+          "name": "Oil change (full synthetic at dealer table)",
+          "ieOcIndependentFairRange": {
+            "low": 80,
+            "high": 135,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: ARI oil change middle-half invoices ($67-$115) x (California $156 / US $132 = 1.182)"
+          },
+          "dealershipRange": {
+            "low": 90,
+            "high": 170,
+            "sourceType": "sourced",
+            "basis": "Fixxr 2026: dealership full synthetic $90-$170",
+            "scope": "US",
+            "sourceIds": [
+              "fixxr_oil"
+            ]
+          },
+          "laborHours": {
+            "min": 0.3,
+            "typical": 0.4,
+            "max": 0.6,
+            "basis": "Free Labor Times: Oil Change",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        },
+        {
+          "id": "transmission_fluid_service",
+          "name": "Transmission fluid service",
+          "ieOcIndependentFairRange": {
+            "low": 320,
+            "high": 390,
+            "sourceType": "modeled",
+            "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+          },
+          "dealershipRange": {
+            "low": 490,
+            "high": 975,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 1.5,
+            "typical": 1.8,
+            "max": 2.2,
+            "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        },
+        {
+          "id": "coolant_flush",
+          "name": "Coolant flush",
+          "ieOcIndependentFairRange": {
+            "low": 195,
+            "high": 375,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: ARI coolant flush middle-half invoices ($166-$319) x (California $156 / US $132 = 1.182)"
+          },
+          "dealershipRange": {
+            "low": 300,
+            "high": 940,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 0.8,
+            "typical": 1.0,
+            "max": 1.2,
+            "basis": "Free Labor Times: Coolant Flush",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          },
+          "note": "KBB national average coolant flush $131-$209; Take 5 chain $90-$160; RepairPal 'coolant change' $440-$512 US; one Nissan dealer published $199.88."
+        },
+        {
+          "id": "brake_fluid_flush",
+          "name": "Brake fluid flush",
+          "ieOcIndependentFairRange": {
+            "low": 140,
+            "high": 250,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: ARI brake fluid flush middle-half invoices ($118-$213) x (California $156 / US $132 = 1.182)"
+          },
+          "dealershipRange": {
+            "low": 99,
+            "high": 265,
+            "sourceType": "sourced",
+            "basis": "BrakeFluidReplacementCost.com: 22 franchise dealers' published brake fluid flush prices $99-$264.95, median $167.45",
+            "scope": "US",
+            "sourceIds": [
+              "dealer_brake_fluid"
+            ]
+          },
+          "laborHours": {
+            "min": 0.7,
+            "typical": 0.8,
+            "max": 1.0,
+            "basis": "Free Labor Times: Brake Fluid Flush",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        }
+      ],
+      "dealerRangeConflict": false,
+      "notes": [
+        "Headline range is an oil change. RepairPal US oil change $160-$188; ARI median oil change invoice $85 (middle half $67-$115); PulsCar synthetic oil change independent $50-$90, dealer $80-$130."
+      ],
+      "v1Ids": [
+        "transmission_fluid_service"
+      ]
+    },
+    {
+      "rank": 19,
+      "id": "check_engine_diagnostics",
+      "name": "Check-engine / OBD diagnostics",
+      "category": "diagnostics",
+      "ieOcIndependentFairRange": {
+        "low": 145,
+        "high": 210,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 150,
+        "high": 250,
+        "sourceType": "sourced",
+        "basis": "PulsCar 2026: diagnostic fee, dealership $150-$250",
+        "scope": "US",
+        "sourceIds": [
+          "pulscar"
+        ]
+      },
+      "laborHours": {
+        "min": 1.0,
+        "typical": 1.0,
+        "max": 1.3,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "diagnostic_fee",
+        "diagnostic_double_charge",
+        "ca_teardown_estimate",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [
+        "Check first whether the symptom matches an open recall; recall diagnosis fees are a common complaint."
+      ],
+      "v1Ids": [
+        "engine_diagnostic"
+      ]
+    },
+    {
+      "rank": 20,
+      "id": "bumper_panel_repaint",
+      "name": "Bumper / single-panel repaint (body & paint)",
+      "category": "body_paint",
+      "ieOcIndependentFairRange": {
+        "low": 300,
+        "high": 700,
+        "sourceType": "sourced",
+        "basis": "Leti Auto, Los Angeles 2026: single-panel paint repair $300-$700 per panel (Southern California reference for IE/OC)"
+      },
+      "dealershipRange": {
+        "low": null,
+        "high": null,
+        "sourceType": "unavailable",
+        "basis": "No verified dealer body-shop paint range found; Car Service Costs notes dealer body rates are not surveyed separately."
+      },
+      "laborHours": null,
+      "laborRateReference": {
+        "independent": {
+          "low": 68,
+          "high": 125,
+          "note": "US median non-DRP body labor $68/hr (Who Pays for What?, Apr 2026); Los Angeles body shops $125-$175/hr"
+        },
+        "dealership": {
+          "low": null,
+          "high": null,
+          "note": "Dealer body-shop rates not surveyed separately (Car Service Costs)"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "body_rates",
+          "la_paint",
+          "csc_paint"
+        ]
+      },
+      "redFlagRuleIds": [
+        "paint_blend_charges",
+        "body_supplies_fees",
+        "aftermarket_panel_disclosure",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "single_panel_repaint",
+          "name": "Single panel repaint",
+          "ieOcIndependentFairRange": {
+            "low": 300,
+            "high": 700,
+            "sourceType": "sourced",
+            "basis": "Leti Auto LA 2026 single-panel paint repair $300-$700"
+          },
+          "dealershipRange": null,
+          "usRange": [
+            400,
+            1200
+          ]
+        },
+        {
+          "id": "bumper_cover_paint",
+          "name": "Bumper cover paint",
+          "ieOcIndependentFairRange": {
+            "low": 400,
+            "high": 900,
+            "sourceType": "sourced",
+            "basis": "AutoBlast published bumper cover paint range $400-$900 (NJ); national guides $200-$800 and $300-$600"
+          },
+          "dealershipRange": null,
+          "laborHours": {
+            "min": 1.5,
+            "typical": 1.5,
+            "max": 2.0,
+            "basis": "Free Labor Times: Bumper Cover - Front (replacement R&R time, not refinish time)",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          }
+        },
+        {
+          "id": "bumper_scuff",
+          "name": "Bumper scuff / scratch",
+          "ieOcIndependentFairRange": {
+            "low": 150,
+            "high": 400,
+            "sourceType": "sourced",
+            "basis": "Leti Auto LA 2026 bumper scratch or scuff $150-$400"
+          },
+          "dealershipRange": null
+        }
+      ],
+      "dealerRangeConflict": false,
+      "notes": [
+        "US single-panel respray typically $400-$1,200 (Trusted Local Auto, 2026); Car Service Costs estimates one door refinished and blended at $410-$880 on a Honda Accord. Painting a bumper cover: $200-$800 (AutoInsurance.com via AutoBlast), $300-$600 (Car Repair Estimator), $400-$900 (AutoBlast NJ). LA bumper scuff $150-$400.",
+        "Labor hours not included: body/paint refinish times were not verified from a labor-time source."
+      ],
+      "v1Ids": []
+    },
+    {
+      "rank": 21,
+      "id": "air_filters",
+      "name": "Cabin & engine air filter replacement",
+      "category": "maintenance",
+      "ieOcIndependentFairRange": {
+        "low": 100,
+        "high": 125,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: RepairPal cabin air filter parts + labor x (California $156 / US $132 = 1.182)"
+      },
+      "dealershipRange": {
+        "low": 60,
+        "high": 150,
+        "sourceType": "sourced",
+        "basis": "Filterbuy (Dec 2026): dealership cabin air filter replacement commonly $60-$150 or more",
+        "scope": "US",
+        "sourceIds": [
+          "filterbuy_cabin"
+        ]
+      },
+      "laborHours": {
+        "min": 0.3,
+        "typical": 0.3,
+        "max": 0.5,
+        "basis": "Free Labor Times: Cabin Air Filter",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "air_filter_upsell",
+        "early_filter_replacement",
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [
+        {
+          "id": "cabin_air_filter",
+          "name": "Cabin air filter",
+          "ieOcIndependentFairRange": {
+            "low": 100,
+            "high": 125,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: RepairPal cabin air filter parts + labor x (California $156 / US $132 = 1.182)"
+          },
+          "dealershipRange": {
+            "low": 60,
+            "high": 150,
+            "sourceType": "sourced",
+            "basis": "Filterbuy: dealership $60-$150+",
+            "scope": "US",
+            "sourceIds": [
+              "filterbuy_cabin"
+            ]
+          },
+          "laborHours": {
+            "min": 0.3,
+            "typical": 0.3,
+            "max": 0.5,
+            "basis": "Free Labor Times: Cabin Air Filter",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          },
+          "partOnlyRange": [
+            15,
+            50
+          ]
+        },
+        {
+          "id": "engine_air_filter",
+          "name": "Engine air filter",
+          "ieOcIndependentFairRange": {
+            "low": 85,
+            "high": 110,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: RepairPal air filter parts + labor x (California $156 / US $132 = 1.182)"
+          },
+          "dealershipRange": {
+            "low": 130,
+            "high": 275,
+            "sourceType": "modeled",
+            "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+          },
+          "laborHours": {
+            "min": 0.2,
+            "typical": 0.3,
+            "max": 0.4,
+            "basis": "Free Labor Times: Air Filter",
+            "sourceIds": [
+              "freelabortimes"
+            ]
+          },
+          "note": "RepairPal US air filter $79-$99 (parts $41-$43). Shop installed $25-$50 for American/Asian cars (CostCheckr); aftermarket filters $4.64-$17.06 at RockAuto, Toyota list $30.99; one Toyota dealer counter quote $45."
+        }
+      ],
+      "dealerRangeConflict": true,
+      "notes": [
+        "Headline is the cabin air filter. RepairPal US cabin filter $91-$114 (parts $47-$48); filter alone about $15-$50 (Filterbuy). Independent cabin filter $60-$110, quick-lube $40-$100 (Filterbuy)."
+      ],
+      "v1Ids": []
+    },
+    {
+      "rank": 22,
+      "id": "catalytic_converter",
+      "name": "Catalytic converter replacement",
+      "category": "exhaust",
+      "ieOcIndependentFairRange": {
+        "low": 2325,
+        "high": 2545,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 2500,
+        "high": 4500,
+        "sourceType": "sourced",
+        "basis": "PulsCar 2026: catalytic converter, dealership $2,500-$4,500",
+        "scope": "US",
+        "sourceIds": [
+          "pulscar"
+        ]
+      },
+      "laborHours": {
+        "min": 2.0,
+        "typical": 2.0,
+        "max": 2.6,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "carb_compliant_converter",
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [
+        "California requires CARB-compliant converters. ARI median invoice $765 (middle half $382-$1,254)."
+      ],
+      "v1Ids": [
+        "catalytic_converter"
+      ]
+    },
+    {
+      "rank": 23,
+      "id": "oxygen_sensor",
+      "name": "Oxygen sensor replacement (one)",
+      "category": "exhaust",
+      "ieOcIndependentFairRange": {
+        "low": 455,
+        "high": 550,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 700,
+        "high": 1375,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 0.9,
+        "typical": 1.1,
+        "max": 1.5,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [
+        "Front and rear O2 sensors do not share labor; their times add up."
+      ],
+      "v1Ids": [
+        "oxygen_sensor"
+      ]
+    },
+    {
+      "rank": 24,
+      "id": "fuel_pump",
+      "name": "Fuel pump replacement",
+      "category": "fuel",
+      "ieOcIndependentFairRange": {
+        "low": 1390,
+        "high": 1575,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 2140,
+        "high": 3940,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 2.0,
+        "typical": 2.4,
+        "max": 3.0,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "fuel_pump"
+      ]
+    },
+    {
+      "rank": 25,
+      "id": "rear_brake_shoes",
+      "name": "Rear brake shoes (drum brakes)",
+      "category": "brakes",
+      "ieOcIndependentFairRange": {
+        "low": 345,
+        "high": 445,
+        "sourceType": "modeled",
+        "basis": "BMQ model: RepairPal parts + RepairPal labor x (CA $156 / US $132 = 1.182). Used for both IE and OC because no city-level estimate source was found; OC likely runs toward the top."
+      },
+      "dealershipRange": {
+        "low": 530,
+        "high": 1110,
+        "sourceType": "modeled",
+        "basis": "QuoteChecker model: IE/OC independent range / 0.65 (low) and / 0.40 (high), from PulsCar 2026 'independents 35-60% cheaper than dealerships on total bill'."
+      },
+      "laborHours": {
+        "min": 1.5,
+        "typical": 1.5,
+        "max": 1.9,
+        "basis": "Free Labor Times flat-rate time: typical, and range for most vehicles",
+        "sourceIds": [
+          "freelabortimes"
+        ]
+      },
+      "laborRateReference": {
+        "independent": {
+          "low": 135,
+          "high": 200,
+          "note": "IE $135-$185 (CA most-shops range); OC $156-$200"
+        },
+        "dealership": {
+          "low": 180,
+          "high": 250,
+          "note": "California dealer range (secondary source); luxury dealers $200-$300"
+        },
+        "unit": "USD_per_hour",
+        "sourceIds": [
+          "myautoshoppro_ca",
+          "fullsaturday_ca",
+          "towratings",
+          "perry",
+          "perry2"
+        ]
+      },
+      "redFlagRuleIds": [
+        "overlapping_labor",
+        "parts_matrix_inflation",
+        "ca_shop_supplies_misc",
+        "ca_written_estimate",
+        "ca_authorization_before_work"
+      ],
+      "variants": [],
+      "dealerRangeConflict": false,
+      "notes": [],
+      "v1Ids": [
+        "rear_brake_shoes"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "ca_written_estimate",
+      "category": "california_bar_compliance",
+      "severity": "red",
+      "trigger": "Quote/work without a written estimate listing the specific job and price of parts and labor",
+      "detail": "Written estimate required before repairs; parts are presumed new unless identified as used/rebuilt/reconditioned. Sales tax appears on invoice, not estimate.",
+      "citation": "BPC § 9884.9; 16 CCR § 3353(a)",
+      "source": "bar_wir",
+      "pushback": "Can I get a written estimate that lists each part and the labor for each job before you start?",
+      "scope": "global"
+    },
+    {
+      "id": "ca_authorization_before_work",
+      "category": "california_bar_compliance",
+      "severity": "red",
+      "trigger": "Work performed or charges accrued without recorded customer authorization",
+      "detail": "Authorization must be recorded before work: signature+date if written; date, time, name and contact if oral/electronic.",
+      "citation": "BPC § 9884.7(a)(3); 16 CCR § 3353.1",
+      "source": "bar_wir",
+      "pushback": "I didn't authorize this work. Please show me the recorded authorization.",
+      "scope": "global"
+    },
+    {
+      "id": "ca_additional_authorization",
+      "category": "california_bar_compliance",
+      "severity": "red",
+      "trigger": "Final bill exceeds authorized estimate without a revised estimate and new authorization",
+      "detail": "Before additional repairs or charges, shop must prepare a revised work order and get authorization.",
+      "citation": "BPC § 9884.9; 16 CCR § 3354(a)",
+      "source": "bar_wir",
+      "pushback": "The final bill is higher than what I approved. Was there a revised estimate I authorized?",
+      "scope": "global"
+    },
+    {
+      "id": "ca_parts_return",
+      "category": "california_bar_compliance",
+      "severity": "yellow",
+      "trigger": "Customer asked for replaced parts at authorization but they were not returned",
+      "detail": "Replaced parts must be returned if requested when the estimate is authorized; exceptions: exchange core parts and warranty-return parts, which the customer must be offered a chance to inspect.",
+      "citation": "BPC § 9884.10; 16 CCR §§ 3355, 3356(i)",
+      "source": "bar_wir",
+      "pushback": "I asked for my old parts back when I approved the estimate. Can I have them, or inspect them?",
+      "scope": "global"
+    },
+    {
+      "id": "ca_teardown_estimate",
+      "category": "california_bar_compliance",
+      "severity": "red",
+      "trigger": "Teardown/disassembly for diagnosis without a teardown estimate",
+      "detail": "Teardown estimate must state teardown cost, reassembly cost, parts normally destroyed, and max reassembly time if customer declines; then a new itemized estimate and authorization.",
+      "citation": "16 CCR § 3353(c)",
+      "source": "bar_wir",
+      "pushback": "Before taking anything apart, please give me a teardown estimate.",
+      "scope": "global"
+    },
+    {
+      "id": "ca_shop_supplies_misc",
+      "category": "shop_supplies",
+      "severity": "red",
+      "trigger": "Line labeled 'shop supplies', 'miscellaneous', 'misc parts', or similar generic fee on an IE/OC (California) quote",
+      "detail": "California prohibits charging items generally noted as shop supplies or miscellaneous parts; only supplies actually used on the vehicle, included in the estimate and itemized on the invoice, may be charged.",
+      "citation": "BPC § 9884.9; 16 CCR § 3356(g)",
+      "source": "bar_wir",
+      "pushback": "California doesn't allow a generic shop supplies or miscellaneous charge. Which supplies were used on my car?",
+      "scope": "global"
+    },
+    {
+      "id": "shop_supplies_pct_national",
+      "category": "shop_supplies",
+      "severity": "yellow",
+      "trigger": "Shop supplies > 10% of labor, or > $50, or calculated on the total bill incl. parts (outside California)",
+      "detail": "Industry norm 5-10% of labor, capped around $30-$50 per repair order. Above 10%, on the total bill, or uncapped is outside the norm.",
+      "citation": null,
+      "source": "garageauto_fees",
+      "pushback": "Can you cap the shop supplies fee or itemize what it covers?",
+      "scope": "global"
+    },
+    {
+      "id": "ca_hazmat_generic",
+      "category": "hazmat",
+      "severity": "red",
+      "trigger": "General environmental/hazmat/disposal fee charged on a job that generated no related hazardous waste, fee not separately itemized, or shop EPA ID number missing",
+      "detail": "Toxic waste disposal charges allowed only when directly related to the servicing/repair of that vehicle; must be separately itemized on estimate and invoice; shop's EPA ID number must be shown. No general fee to all customers.",
+      "citation": "16 CCR § 3357; BPC §§ 9884.8, 9884.9(a)",
+      "source": "bar_fees",
+      "pushback": "Which waste from my repair does this disposal fee cover, and what is your EPA ID number?",
+      "scope": "global"
+    },
+    {
+      "id": "hazmat_amount",
+      "category": "hazmat",
+      "severity": "yellow",
+      "trigger": "Hazmat/environmental/disposal fee > $25 per visit",
+      "detail": "Commonly a few dollars up to about $25 per visit, or a small per-item fee.",
+      "citation": null,
+      "source": "garageauto_fees",
+      "pushback": "Can you explain how this disposal fee was calculated?",
+      "scope": "global"
+    },
+    {
+      "id": "ca_credit_card_fee_undisclosed",
+      "category": "fees",
+      "severity": "red",
+      "trigger": "Credit card surcharge not disclosed before authorization",
+      "detail": "Customer must be informed of credit card processing fees before authorization; SB 478 requires advertised prices to include mandatory fees.",
+      "citation": "Civ. Code § 1770(a)(29); BPC § 9884.9(a)",
+      "source": "bar_fees",
+      "pushback": "This card fee wasn't disclosed before I authorized the work.",
+      "scope": "global"
+    },
+    {
+      "id": "diagnostic_fee",
+      "category": "diagnostic",
+      "severity": "yellow",
+      "trigger": "Independent diagnostic fee > $183 (RepairPal check-engine high) or dealer diagnostic > $250",
+      "detail": "RepairPal general diagnosis $122-$179, check-engine $125-$183; ARI diagnostic median $120, middle half $75-$168. Dealer diagnostics $100-$500 (Motor1 via WhatCarFixCosts); PulsCar dealer $150-$250. California median diagnostic fee named in NHTSA complaints 2024-2026: $240.",
+      "citation": null,
+      "sources": [
+        "repairpal",
+        "ari_costs",
+        "pulscar",
+        "whatcarfix"
+      ],
+      "pushback": "What does the diagnostic fee include, and is it credited toward the repair if I approve it?",
+      "scope": "global"
+    },
+    {
+      "id": "diagnostic_double_charge",
+      "category": "diagnostic",
+      "severity": "yellow",
+      "trigger": "Diagnostic fee charged AND the repair labor line includes diagnosis time for the same fault",
+      "detail": "Labor guides usually exclude diagnosis, billed as its own line; charging it twice is double dipping. BMQ policy.",
+      "citation": null,
+      "source": "laborguides",
+      "pushback": "Is the diagnostic time also included in the repair labor hours?",
+      "scope": "global"
+    },
+    {
+      "id": "unrequested_flush",
+      "category": "upsell",
+      "severity": "yellow",
+      "trigger": "Fluid flush (transmission, coolant, brake, power steering, fuel system) added without customer request and not due per the manufacturer maintenance schedule",
+      "detail": "OEM schedules typically call for drain-and-fill at 30,000-100,000 mile intervals; flushes rarely needed except e.g. contamination. ARI medians: coolant flush $230, brake fluid flush $150, transmission fluid service $282. Any added service needs authorization in California.",
+      "citation": "BPC § 9884.9 (authorization)",
+      "source": "nc_flush",
+      "pushback": "Is this flush on my manufacturer's maintenance schedule? I'd like to see the interval.",
+      "scope": "global"
+    },
+    {
+      "id": "overlapping_labor",
+      "category": "labor_overlap",
+      "severity": "yellow",
+      "trigger": "Two concurrent jobs that share steps are billed at the sum of their standalone book times",
+      "detail": "Labor guides publish reduced combination times or deduct overlap. If combined hours equal the two standalone times added, ask whether shared steps were charged twice. Examples: pads+rotors same axle (pads add ~0.2 h), timing belt+water pump, serpentine belt+tensioner, spark plugs+coils, front strut pair (one alignment). Front and rear O2 sensors do NOT overlap.",
+      "citation": null,
+      "source": "overlap",
+      "pushback": "These jobs share steps. Did the labor hours allow for the overlap?",
+      "scope": "global"
+    },
+    {
+      "id": "parts_matrix_inflation",
+      "category": "parts_markup",
+      "severity": "yellow",
+      "trigger": "Part priced well above its matrix tier for its cost, e.g., a $500+ assembly marked up like a small consumable, or quoted part > 1.5x typical online retail",
+      "detail": "Standard matrix declines with cost: ~200% under $10 down to ~22% over $2,500; blended 60-100%.",
+      "citation": null,
+      "source": "wickedfile_markup",
+      "pushback": "What brand and part number is this, and is it OEM or aftermarket?",
+      "scope": "global"
+    },
+    {
+      "id": "parts_condition_undisclosed",
+      "category": "california_bar_compliance",
+      "severity": "yellow",
+      "trigger": "Used, rebuilt, or reconditioned part not identified as such",
+      "detail": "Each part on the estimate is new unless specifically identified otherwise; invoice must state new/used/reconditioned/rebuilt.",
+      "citation": "16 CCR §§ 3353(a), 3356(c)(2)",
+      "source": "bar_wir",
+      "pushback": "Are all the parts on this quote new?",
+      "scope": "global"
+    },
+    {
+      "id": "sublet_undisclosed",
+      "category": "california_bar_compliance",
+      "severity": "yellow",
+      "trigger": "Repair sublet to another shop without disclosure on the estimate",
+      "detail": "Sublet repairs need customer consent and a statement on the estimate; sublet shops can add 20-30% margin per PulsCar.",
+      "citation": "BPC § 9884.9(b); 16 CCR § 3353(f)",
+      "source": "bar_wir",
+      "pushback": "Will any of this work be done by another shop?",
+      "scope": "global"
+    },
+    {
+      "id": "labor_hours_high",
+      "category": "labor",
+      "severity": "yellow",
+      "trigger": "Quoted labor hours > 1.25x the 'most vehicles' high end of book time for the job (BMQ policy multiplier)",
+      "detail": "Compare quoted hours to book_time_hours.most_vehicles_high for the matched job; rust/seized fasteners can justify more, ask.",
+      "citation": null,
+      "source": "freelabortimes",
+      "pushback": "How many labor hours are you billing, and which labor guide are they from?",
+      "scope": "global"
+    },
+    {
+      "id": "labor_rate_high",
+      "category": "labor",
+      "severity": "yellow",
+      "trigger": "Labor rate above regional fair_max in labor_rates.labor_rate_check_thresholds",
+      "detail": "See labor rate table.",
+      "citation": null,
+      "source": "tekmetric_2026",
+      "pushback": "What is your hourly labor rate?",
+      "scope": "global"
+    },
+    {
+      "id": "brake_upsell_rotors",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Rotors replaced although measured within spec, or pads-only job quoted as pads + rotors",
+      "detail": "Ask for rotor thickness measurements. Pads add only about 0.2 h when done with rotors.",
+      "sourceIds": [
+        "overlap"
+      ],
+      "pushback": "What did the rotors measure, and are they below the minimum thickness?"
+    },
+    {
+      "id": "reman_vs_new_pricing",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Remanufactured alternator/starter/axle not identified, or reman priced like new OEM",
+      "detail": "Invoice must state new/used/rebuilt/reconditioned. Remanufactured parts run 30-60% below OEM.",
+      "sourceIds": [
+        "bar_wir",
+        "onsite_parts"
+      ],
+      "pushback": "Is this part new or remanufactured?"
+    },
+    {
+      "id": "belt_tensioner_upsell",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Tensioner or idler added to a belt job without a stated condition finding",
+      "detail": "Ask what was observed (noise, play).",
+      "sourceIds": [
+        "overlap"
+      ],
+      "pushback": "What did you find on the tensioner that means it needs replacing?"
+    },
+    {
+      "id": "battery_registration",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Separate 'battery registration/programming' fee on vehicles that do not require it",
+      "detail": "Some vehicles need battery registration; ask whether yours does. BMQ/QuoteChecker policy.",
+      "sourceIds": [],
+      "pushback": "Does my car require battery registration, and is that included?"
+    },
+    {
+      "id": "ac_recharge_upsell",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "A/C recharge sold without a leak check, or recharge + compressor billed with duplicated evacuate/recharge labor",
+      "detail": "Compressor and condenser share refrigerant recovery, vacuum and recharge.",
+      "sourceIds": [
+        "overlap"
+      ],
+      "pushback": "Was a leak test done, and is the recharge labor counted once?"
+    },
+    {
+      "id": "timing_kit_scope",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Timing belt quoted without stating whether water pump, tensioner and seals are included",
+      "detail": "On belt-driven water pumps the pump is normally replaced with the belt; confirm scope and overlap.",
+      "sourceIds": [
+        "overlap"
+      ],
+      "pushback": "Does this timing belt quote include the water pump, tensioner and seals?"
+    },
+    {
+      "id": "coil_upsell",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "All coils replaced when only one failed, without a test result",
+      "detail": "Ask which coil failed and how it was tested.",
+      "sourceIds": [
+        "overlap"
+      ],
+      "pushback": "Which coil failed, and how was it tested?"
+    },
+    {
+      "id": "alignment_after_suspension",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Two alignments billed when both sides or paired suspension parts are replaced in one visit",
+      "detail": "Strut pairs and control arm pairs share one alignment.",
+      "sourceIds": [
+        "overlap"
+      ],
+      "pushback": "Is the alignment charged once for both sides?"
+    },
+    {
+      "id": "duplicate_alignment",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Alignment billed again shortly after suspension/steering work that already included one",
+      "detail": "Check prior invoices.",
+      "sourceIds": [
+        "overlap"
+      ],
+      "pushback": "Was an alignment already included in the earlier repair?"
+    },
+    {
+      "id": "adas_calibration_charge",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "ADAS calibration added to an alignment without explanation",
+      "detail": "Some ADAS-equipped cars need recalibration after alignment; added cost reported at $100-$300. Ask whether the vehicle requires it.",
+      "sourceIds": [
+        "align_compare"
+      ],
+      "pushback": "Does my car require ADAS recalibration after an alignment?"
+    },
+    {
+      "id": "cv_boot_vs_axle",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Full CV axle quoted when only the boot is torn and the joint is not damaged",
+      "detail": "Ask whether the joint itself is worn. QuoteChecker policy.",
+      "sourceIds": [],
+      "pushback": "Is the CV joint itself damaged, or only the boot?"
+    },
+    {
+      "id": "maintenance_upsell_bundle",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Oil change bundled with unrequested filters, additives, or flushes",
+      "detail": "Check each add-on against the manufacturer schedule.",
+      "sourceIds": [
+        "nc_flush"
+      ],
+      "pushback": "Which of these add-ons are on my manufacturer's maintenance schedule?"
+    },
+    {
+      "id": "oil_interval",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Oil change recommended well before the manufacturer interval",
+      "detail": "Compare mileage since last change with the owner's manual interval.",
+      "sourceIds": [
+        "costcheckr_engine_filter"
+      ],
+      "pushback": "How many miles since my last oil change, and what interval does my manual specify?"
+    },
+    {
+      "id": "air_filter_upsell",
+      "scope": "repair",
+      "severity": "red",
+      "trigger": "Cabin or engine air filter quoted above about $150 installed, or filter part priced above ~2x typical retail part price",
+      "detail": "Dealership cabin filter replacement commonly $60-$150+; filter alone about $15-$50. Engine filter installed $25-$50 for American/Asian cars; aftermarket filters $4.64-$17.06. Threshold multiple is a QuoteChecker policy proposal.",
+      "sourceIds": [
+        "filterbuy_cabin",
+        "costcheckr_engine_filter",
+        "rp_cabin"
+      ],
+      "pushback": "What is the filter part price, and can I see the filter before replacing it?"
+    },
+    {
+      "id": "early_filter_replacement",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Air filter replacement recommended before the manufacturer interval without inspection findings",
+      "detail": "Example: Toyota 2024 RAV4 Hybrid schedule replaces the engine air filter at 30,000 miles / 36 months; inspect only if driven on dirt or dusty roads.",
+      "sourceIds": [
+        "costcheckr_engine_filter"
+      ],
+      "pushback": "How many miles are on this filter, and what does my maintenance schedule say?"
+    },
+    {
+      "id": "paint_blend_charges",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Blend charges on multiple adjacent panels without explanation",
+      "detail": "In Los Angeles each additional blended panel typically adds $150-$300.",
+      "sourceIds": [
+        "la_paint"
+      ],
+      "pushback": "Which panels are being blended, and why?"
+    },
+    {
+      "id": "body_supplies_fees",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Paint/body supplies or hazmat fees that look duplicated or unusually high",
+      "detail": "California bars generic shop-supplies lines; supplies must be itemized.",
+      "sourceIds": [
+        "bar_wir"
+      ],
+      "pushback": "Can you itemize the paint and body supplies on this estimate?"
+    },
+    {
+      "id": "aftermarket_panel_disclosure",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Non-OEM crash part not identified on a body estimate",
+      "detail": "California requires non-OEM aftermarket or used crash parts to be identified on the estimate.",
+      "sourceIds": [
+        "bar_wir"
+      ],
+      "pushback": "Are the replacement body parts OEM?"
+    },
+    {
+      "id": "carb_compliant_converter",
+      "scope": "repair",
+      "severity": "yellow",
+      "trigger": "Catalytic converter quote in California without stating CARB compliance / EO number",
+      "detail": "California requires CARB-compliant replacement converters. QuoteChecker policy.",
+      "sourceIds": [],
+      "pushback": "Is this converter CARB-compliant for my car?"
+    }
+  ],
+  "scorecard": {
+    "basis": "BMQ policy proposal for the 0-100 Overcharge Scorecard described in the Launch Blueprint (quoted total, fair price range, flagged fees/markups, 0-100 score, 2-3 pushback lines). Weights are not sourced; tune with real quotes.",
+    "fair_range_selection": "Use fair_independent_total_california_modeled for IE/OC independent/chain quotes; if null, flag for manual review. Use dealership_total_us for dealership quotes when available; for US quotes outside CA use fair_independent_total_us. Where RepairPal and ARI disagree widely, treat the higher RepairPal-based range as the fair ceiling before flagging.",
+    "components": [
+      {
+        "component": "total_vs_fair_high",
+        "points": "0 if quoted total <= fair high; linear up to 50 points when quoted total is >= 1.5x fair high"
+      },
+      {
+        "component": "red_rule_hits",
+        "points": "+15 each, cap 30"
+      },
+      {
+        "component": "yellow_rule_hits",
+        "points": "+5 each, cap 20"
+      }
+    ],
+    "bands": [
+      {
+        "label": "Fair",
+        "min": 0,
+        "max": 24
+      },
+      {
+        "label": "Slightly high",
+        "min": 25,
+        "max": 49
+      },
+      {
+        "label": "Likely overcharged",
+        "min": 50,
+        "max": 74
+      },
+      {
+        "label": "Severely overcharged",
+        "min": 75,
+        "max": 100
+      }
+    ],
+    "output_fields_for_scorecard": [
+      "quoted_total",
+      "fair_price_range",
+      "flags[] (rule id, severity, line item, explanation, pushback)",
+      "overcharge_score",
+      "pushback_lines[]"
+    ]
+  },
+  "partsMarkups": {
+    "markup_vs_margin_note": "Markup = (sell - cost)/cost; margin = (sell - cost)/sell. 100% markup = 50% margin. Scorecard math must not mix them.",
+    "blended_markup_independent": {
+      "low_pct": 60,
+      "high_pct": 100,
+      "source": "wickedfile_markup"
+    },
+    "matrix_tiers": [
+      {
+        "cost_low": 0,
+        "cost_high": 10,
+        "examples": "clamp, bulb, fuse",
+        "markup_pct": 200,
+        "multiplier": 3.0
+      },
+      {
+        "cost_low": 10,
+        "cost_high": 50,
+        "examples": "air filter, wiper blade, oil filter",
+        "markup_pct": 100,
+        "multiplier": 2.0
+      },
+      {
+        "cost_low": 50,
+        "cost_high": 200,
+        "examples": "brake pads, serpentine belt, battery",
+        "markup_pct": 70,
+        "multiplier": 1.7
+      },
+      {
+        "cost_low": 200,
+        "cost_high": 500,
+        "examples": "alternator, starter, fuel pump, water pump",
+        "markup_pct": 50,
+        "multiplier": 1.5
+      },
+      {
+        "cost_low": 500,
+        "cost_high": 1000,
+        "examples": "AC compressor, timing chain kit",
+        "markup_pct": 35,
+        "multiplier": 1.35
+      },
+      {
+        "cost_low": 1000,
+        "cost_high": 2500,
+        "examples": "turbocharger, fuel injection assembly",
+        "markup_pct": 28,
+        "multiplier": 1.28
+      },
+      {
+        "cost_low": 2500,
+        "cost_high": null,
+        "examples": "transmission, engine long block",
+        "markup_pct": 22,
+        "multiplier": 1.22
+      }
+    ],
+    "matrix_source": "wickedfile_markup (illustrative standard matrix)",
+    "category_ranges": {
+      "small_consumables_pct": [
+        150,
+        300
+      ],
+      "standard_mechanical_pct": [
+        70,
+        100
+      ],
+      "mid_cost_200_500_pct": [
+        40,
+        60
+      ],
+      "major_assemblies_500_plus_pct": [
+        20,
+        35
+      ],
+      "dealer_sourced_oem_pct": [
+        25,
+        40
+      ],
+      "separate_battery_matrix_pct": [
+        40,
+        60
+      ],
+      "separate_tire_matrix_pct": [
+        25,
+        40
+      ],
+      "source": "wickedfile_markup"
+    },
+    "oem_vs_aftermarket": {
+      "aftermarket_vs_oem_pct_less": [
+        20,
+        50
+      ],
+      "remanufactured_vs_oem_pct_less": [
+        30,
+        60
+      ],
+      "source": "onsite_parts",
+      "note": "PulsCar says quality aftermarket parts run 40-60% less than OEM for many mechanical parts."
+    },
+    "scorecard_thresholds": {
+      "basis": "BMQ policy proposal derived from the matrix tiers: compare the quoted part price with typical online retail for the same part and grade (the shop's wholesale cost is not visible to the driver).",
+      "fair": "Quoted part price <= typical online retail price for the same part/grade, or within the job's parts range in the repair table.",
+      "yellow_flag": "Quoted part price 1.0x-1.5x typical online retail for the same part.",
+      "red_flag": "Quoted part price > 1.5x typical online retail for the same part, or an aftermarket part priced at or above OEM list.",
+      "retail_anchor_note": "Shops buy below retail, so a price at retail already embeds a markup; the 1.5x line is a BMQ policy choice, not a published industry threshold."
+    }
+  },
+  "sources": {
+    "tekmetric_2026": {
+      "title": "Tekmetric, Average Auto Repair Labor Rates by U.S. State (June 30, 2026; >10,000 shops)",
+      "url": "https://www.tekmetric.com/post/average-auto-repair-labor-rates-by-state",
+      "accessed_via": "https://www.fullsaturday.com/website/guides/auto-repair-labor-rates-in-california"
+    },
+    "fullsaturday_ca": {
+      "title": "Full Saturday, Auto Repair Labor Rates in California (2026)",
+      "url": "https://www.fullsaturday.com/website/guides/auto-repair-labor-rates-in-california"
+    },
+    "myautoshoppro_ca": {
+      "title": "MyAutoShopPro, Auto Repair Labor Rates in California (Nov 2026)",
+      "url": "https://myautoshoppro.com/tools/auto-repair-labor-rates-by-state/california"
+    },
+    "ari_rates": {
+      "title": "ARI, Auto Repair Labor Rates by State (Oct 2026; 2,411 shops, Nov 2025-Oct 2026)",
+      "url": "https://ari.app/2026/10/auto-repair-labor-rates-by-state/"
+    },
+    "ari_costs": {
+      "title": "ARI, Car Repair Costs 2026: 36 Common Jobs (556,458 invoices, 3,622 independent shops, Nov 2025-Oct 2026)",
+      "url": "https://ari.app/2026/10/car-repair-costs/"
+    },
+    "repairpal": {
+      "title": "RepairPal Fair Price Estimator cost pages (estimates last updated Sep 3, 2026)",
+      "url": "https://repairpal.com/estimator"
+    },
+    "freelabortimes": {
+      "title": "Free Labor Times (Open Labor Project flat-rate labor times; typical and 'most vehicles' range)",
+      "url": "https://freelabortimes.com/labor-times/"
+    },
+    "empire": {
+      "title": "Empire Auto Protect, Dealership vs. Independent Mechanic: Repair Costs (Dec 14, 2026)",
+      "url": "https://empireautoprotect.com/blog/2026/12/14/dealership-vs-independent-mechanic-cost/"
+    },
+    "pulscar": {
+      "title": "PulsCar, Dealership vs Independent Mechanic (2026)",
+      "url": "https://pulscar.io/blog/dealership-vs-independent-mechanic"
+    },
+    "mechanicsrated": {
+      "title": "MechanicsRated, Mechanic Labor Rates: Averages and What Affects Them (Jun 2026)",
+      "url": "https://mechanicsrated.com/guides/mechanic-labor-rates/"
+    },
+    "towratings": {
+      "title": "TowRatings, How Much Are Hourly Mechanic Rates? (2026)",
+      "url": "https://towratings.net/blog/how-much-are-hourly-mechanic-rates"
+    },
+    "zarla": {
+      "title": "Zarla, How Much Do Mechanics Charge per Hour in 2026 (citing Wicked File, AAA/PartsTech)",
+      "url": "https://www.zarla.com/guides/how-much-do-mechanics-charge-per-hour"
+    },
+    "csc_rates": {
+      "title": "Car Service Costs, Mechanic Labor Rates by State (Dec 2026)",
+      "url": "https://carservicecosts.com/mechanic-labor-rates-by-state/"
+    },
+    "perry": {
+      "title": "Perry's Quality Auto, European Independent vs. Dealer Service cost breakdown (2026)",
+      "url": "https://www.perrysqualityauto.com/blog/european-vs-dealer-service-conejo-valley/"
+    },
+    "perry2": {
+      "title": "Perry's Quality Auto, European Dealer Alternative (Sep 2026)",
+      "url": "https://www.perrysqualityauto.com/blog/european-dealer-alternative-simi-valley/"
+    },
+    "whatcarfix": {
+      "title": "WhatCarFixCosts, Dealer vs Independent Mechanic (Dec 2026)",
+      "url": "https://www.whatcarfixcosts.com/repairs/dealer-vs-independent-mechanic-cost/"
+    },
+    "wickedfile_markup": {
+      "title": "WickedFile, Auto Repair Parts Markup: Chart, Fair % & Matrix (2026)",
+      "url": "https://www.wickedfile.com/blogs/the-best-parts-markup-strategy-for-profitability"
+    },
+    "onsite_parts": {
+      "title": "OnSite LA Mechanic, How Parts Pricing Works in Auto Repair: 2026 Guide",
+      "url": "https://onsitelosangelesmechanic.com/how-parts-pricing-works-in-auto-repair-2026-guide/"
+    },
+    "garageauto_fees": {
+      "title": "GarageAuto, Shop Supply Fees & Hazmat Fees Explained (2026)",
+      "url": "https://garageauto.app/shop-supply-fees-explained/"
+    },
+    "wickedfile_supplies": {
+      "title": "WickedFile, Shop Supplies Charge: Typical Fee, State Laws",
+      "url": "https://www.wickedfile.com/blogs/shop-supplies-charge"
+    },
+    "bar_wir": {
+      "title": "California Bureau of Automotive Repair, Write It Right",
+      "url": "https://bar.ca.gov/wir"
+    },
+    "bar_fees": {
+      "title": "BAR ARSC News Fall 2024, Repair transaction fees",
+      "url": "https://www.bar.ca.gov/arsc/newsletters/newsletter/fall-2024/repair-transaction-fees"
+    },
+    "ccr3357": {
+      "title": "Cal. Code Regs. tit. 16, § 3357 Toxic Waste Disposal Costs (Cornell LII)",
+      "url": "https://www.law.cornell.edu/regulations/california/16-CCR-3357"
+    },
+    "overlap": {
+      "title": "Car Service Costs, Combined Repairs Savings Calculator (overlapping labor)",
+      "url": "https://carservicecosts.com/tools/combined-repairs-calculator/"
+    },
+    "laborguides": {
+      "title": "AI Auto Repair Tools, Labor time guides: MOTOR, Mitchell 1 and ALLDATA",
+      "url": "https://aiautorepairtools.com/guides/labor-guides/"
+    },
+    "nc_flush": {
+      "title": "NC Consumers Council, Auto Shop Fluid Flushes Are Rarely Needed",
+      "url": "https://www.ncconsumer.org/news-articles-eg/the-truth-behind-automotive-fluid-flushes.html"
+    },
+    "mechanicinsights_flush": {
+      "title": "Mechanic Insights, Dealer Says I Need a Flush: Which Fluid Services Are Real? (2026)",
+      "url": "https://www.mechanicinsights.com/2026/06/dealer-says-i-need-flush.html"
+    },
+    "bls_metro": {
+      "title": "BLS OEWS May 2025 metro median technician wages, as tabulated by AlternatorReplacementCost.com",
+      "url": "https://alternatorreplacementcost.com/california-alternator-replacement-cost"
+    },
+    "webrakes": {
+      "title": "WeBrakes, Chain Brake Service Costs Compared (AAA/KBB brake ranges; Oct 2026)",
+      "url": "https://webrakes.com/blog/chain-brake-service-cost-comparison"
+    },
+    "rp_alignment": {
+      "title": "RepairPal, Wheel Alignment Cost Estimate (updated Sep 3, 2026)",
+      "url": "https://repairpal.com/estimator/wheel-alignment-cost"
+    },
+    "rp_oil": {
+      "title": "RepairPal, Oil Change Cost Estimate (updated Sep 3, 2026)",
+      "url": "https://repairpal.com/estimator/oil-change-cost"
+    },
+    "rp_coolant": {
+      "title": "RepairPal, Coolant Change Cost Estimate (updated Sep 3, 2026)",
+      "url": "https://repairpal.com/estimator/coolant-change-cost"
+    },
+    "rp_cabin": {
+      "title": "RepairPal, Cabin Air Filter Replacement Cost Estimate (updated Sep 3, 2026)",
+      "url": "https://repairpal.com/estimator/cabin-air-filter-replacement-cost"
+    },
+    "rp_airfilter": {
+      "title": "RepairPal, Air Filter Replacement Cost Estimate (updated Sep 3, 2026)",
+      "url": "https://repairpal.com/estimator/air-filter-replacement-cost"
+    },
+    "rp_tensioner": {
+      "title": "RepairPal, Drive Belt Tensioner Replacement Cost Estimate (updated Sep 3, 2026)",
+      "url": "https://repairpal.com/estimator/drive-belt-tensioner-replacement-cost"
+    },
+    "align_compare": {
+      "title": "Automobiles Illustrated, Wheel Alignment Cost: 7 Chain Prices Compared (Oct 2026)",
+      "url": "https://www.automobilesillustrated.com/wheel-alignment-cost-firestone-ntb-dealer-prices-compared"
+    },
+    "align_chains": {
+      "title": "FrontEndAlignmentCost.com, Front-End Alignment Cost by Shop (Dec 2026)",
+      "url": "https://frontendalignmentcost.com/shop-prices"
+    },
+    "fixxr_oil": {
+      "title": "Fixxr, Oil Change Cost in 2026: Synthetic, Euro, Diesel, and the Upsell Traps",
+      "url": "https://fixxr.repair/blog/oil-change-cost-2026"
+    },
+    "kbb_coolant": {
+      "title": "CoolantFlushCost.com, Coolant Flush Cost (KBB national average $131-$209; Oct-Dec 2026)",
+      "url": "https://coolantflushcost.com/"
+    },
+    "dealer_brake_fluid": {
+      "title": "BrakeFluidReplacementCost.com, Brake Fluid Flush Cost: Dealers Post $99 to $264.95 (2026)",
+      "url": "https://brakefluidreplacementcost.com/brake-fluid-flush-cost"
+    },
+    "csc_paint": {
+      "title": "Car Service Costs, Car Paint Job Cost in 2026 (one panel $410-$880)",
+      "url": "https://carservicecosts.com/car-paint-job-cost/"
+    },
+    "panel_paint": {
+      "title": "Trusted Local Auto, How Much Does It Cost to Paint One Car Panel? (Oct 2026)",
+      "url": "https://trustedlocalauto.com/blog/car-panel-paint-cost"
+    },
+    "la_paint": {
+      "title": "Leti Auto, Car Paint Job Cost in Los Angeles (2026)",
+      "url": "https://letiauto.works/blog/car-paint-job-cost-los-angeles"
+    },
+    "bumper_paint": {
+      "title": "AutoBlast, How Much to Paint a Bumper? 2026 Cost (Nov 2026)",
+      "url": "https://www.autoblast.online/blog/cost-to-paint-a-bumper"
+    },
+    "filterbuy_cabin": {
+      "title": "Filterbuy, Dealership Cabin Air Filter Cost vs. Doing It Yourself (Dec 5, 2026)",
+      "url": "https://filterbuy.com/resources/cabin-air-filters/cabin-air-filter-cost-at-dealership/"
+    },
+    "costcheckr_engine_filter": {
+      "title": "CostCheckr, Engine Air Filter Replacement Cost: Shop, Dealer or Do It Yourself (Dec 2026)",
+      "url": "https://costcheckr.com/engine-air-filter-replacement-cost/"
+    },
+    "body_rates": {
+      "title": "Bayvis, Body shop labor rates in 2026: survey data (Who Pays for What? April 2026)",
+      "url": "https://bayvis.co/estimating/body-shop-labor-rates"
+    }
+  },
+  "limitations": [
+    "No verified county-level (Riverside/San Bernardino/Orange County) shop labor rate averages were found; IE/OC rows use California statewide data plus qualitative placement.",
+    "No verified labor-rate data specific to national chains in IE/OC was found; the national chain range is from one secondary source.",
+    "California fair totals are a BMQ model (RepairPal labor scaled by the CA/US shop-rate ratio 156/132); they are not RepairPal or ARI published figures.",
+    "Book times are typical flat-rate times across makes; vehicle-specific times vary.",
+    "RepairPal public pages are national averages that exclude taxes, disposal fees and diagnostic charges. ARI invoice data runs notably lower on parts-heavy jobs (alternator, radiator, catalytic converter, CV axle), so compare the two sources before flagging.",
+    "Modeled dealership ranges apply one total-bill premium (independents 35-60% cheaper) and are not dealer-published prices.",
+    "Body/paint ranges are sourced for Los Angeles / US; no IE- or OC-specific body paint data and no dealer body-shop range were found.",
+    "IE/OC independent ranges for most mechanical repairs are modeled from national RepairPal or ARI data scaled by the CA/US shop-rate ratio."
+  ]
+}
