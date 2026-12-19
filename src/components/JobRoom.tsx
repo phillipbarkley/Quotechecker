@@ -296,7 +296,10 @@ export function JobRoom({ jobId }: { jobId: string }) {
                   {busyId === bid.id ? "Accepting…" : tx("acceptBid")}
                 </button>
               ) : isAccepted ? (
-                <p className="success">Accepted</p>
+                <p className="success">
+                  Accepted
+                  {bid.phone ? ` · Shop contact: ${bid.phone}` : ""}
+                </p>
               ) : null}
             </article>
           );

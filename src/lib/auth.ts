@@ -6,7 +6,16 @@ import type { PublicUser, UserRole } from "./types";
 export { hashPassword, initialsFor, verifyPassword } from "./password";
 
 export const SESSION_COOKIE = "qc_session";
+export const BROKER_COOKIE = "qc_broker";
 const SESSION_DAYS = 30;
+
+export function brokerKey(): string {
+  return process.env.QUOTECHECKER_ADMIN_KEY || "broker1234";
+}
+
+export async function brokerUnlocked(): Promise<boolean> {
+  return (await cookies()).get(BROKER_COOKIE)?.value === brokerKey();
+}
 
 export async function currentUser(): Promise<PublicUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;

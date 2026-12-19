@@ -74,7 +74,7 @@ export function HomeClient() {
     }
     const lastQuote = sessionStorage.getItem("qc_last_quote");
     if (lastQuote) {
-      fetch(`/api/quotes/${lastQuote}?public=0`)
+      fetch(`/api/quotes/${lastQuote}`)
         .then((res) => res.json())
         .then((data) => {
           if (data.quote) {

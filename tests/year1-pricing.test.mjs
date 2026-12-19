@@ -34,6 +34,14 @@ test("Mechanic dashboard shows credits, top-up, and Billing/Plans", () => {
   assert.doesNotMatch(dashboard, /card number|\bcvv\b|name="cardNumber"/i);
 });
 
+test("Private quote and admin routes stay locked down", () => {
+  const quoteRoute = fs.readFileSync(new URL("../src/app/api/quotes/[id]/route.ts", import.meta.url), "utf8");
+  const adminRoute = fs.readFileSync(new URL("../src/app/api/admin/route.ts", import.meta.url), "utf8");
+  assert.match(quoteRoute, /toPublicQuote/);
+  assert.match(quoteRoute, /owner/);
+  assert.match(adminRoute, /brokerUnlocked/);
+});
+
 test("Admin scoreboard tracks the four referral funnel events", () => {
   for (const event of ["scorecard_viewed", "scorecard_shared", "referral_opened", "referred_scan_completed"]) {
     assert.match(admin, new RegExp(event));

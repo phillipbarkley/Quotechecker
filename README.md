@@ -23,6 +23,7 @@ export OPENAI_API_KEY=sk-...
 
 - Driver: `maya@quotechecker.app` / `demo1234`
 - Mechanic: `chris@quotechecker.app` / `demo1234`
+- Broker board: passcode `broker1234` on `/admin` or `/broker`
 
 Quick-login buttons are on `/login`.
 

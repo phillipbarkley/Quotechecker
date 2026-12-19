@@ -12,5 +12,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const user = await currentUser();
   const isOwner = Boolean(user && job.userId === user.id);
   const reveal = isOwner && (job.status === "accepted" || job.status === "completed");
-  return Response.json({ job: isOwner ? { ...job, quote: { ...job.quote, shopName: job.quote.shopName } } : toPublicJob(job, reveal) });
+  if (!isOwner) return Response.json({ job: toPublicJob(job, reveal) });
+  return Response.json({
+    job: {
+      ...toPublicJob(job, reveal),
+      contact: job.contact,
+    },
+  });
 }

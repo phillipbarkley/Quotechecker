@@ -27,15 +27,40 @@ export function AdminDashboard() {
   const [data, setData] = useState<AdminData | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
+  const [locked, setLocked] = useState(false);
+  const [passcode, setPasscode] = useState("");
 
   async function load() {
     const res = await fetch("/api/admin");
     const json = await res.json();
+    if (res.status === 401) {
+      setLocked(true);
+      setData(null);
+      setError("");
+      return;
+    }
     if (!res.ok) {
       setError(json.error || "Could not load admin");
       return;
     }
+    setLocked(false);
     setData(json);
+  }
+
+  async function unlock(event: React.FormEvent) {
+    event.preventDefault();
+    const res = await fetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error || "Wrong broker passcode");
+      return;
+    }
+    setError("");
+    await load();
   }
 
   useEffect(() => {
@@ -48,6 +73,23 @@ export function AdminDashboard() {
     setTimeout(() => setCopied(""), 1500);
   }
 
+  if (locked) {
+    return (
+      <form className="card" onSubmit={unlock}>
+        <p className="section-label">Broker Ops</p>
+        <h1 style={{ marginTop: 0 }}>Unlock the broker board</h1>
+        <p className="muted">Quotes, driver emails, and bid links stay behind the broker passcode.</p>
+        <label className="field">
+          <span>Broker passcode</span>
+          <input type="password" value={passcode} onChange={(event) => setPasscode(event.target.value)} autoComplete="current-password" />
+        </label>
+        {error ? <p className="error">{error}</p> : null}
+        <button className="btn btn-primary" type="submit">
+          Open broker board
+        </button>
+      </form>
+    );
+  }
   if (error) return <p className="error">{error}</p>;
   if (!data) return <p className="muted">Loading broker scoreboard…</p>;
 
@@ -184,7 +226,9 @@ export function AdminDashboard() {
                       {copied === job.id ? "Copied" : "Copy QuoteChecker bid link"}
                     </button>
                     <div>
-                      <a href={`/job/${job.id}`}>Open room</a>
+                      <a className="nav-text-btn" href={`/job/${job.id}`}>
+                        Open room
+                      </a>
                     </div>
                   </td>
                 </tr>
