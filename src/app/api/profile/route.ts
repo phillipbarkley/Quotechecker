@@ -32,6 +32,12 @@ export async function PATCH(request: Request) {
     });
     if (user.role === "mechanic") {
       const badge = body.badge === "mobile" || body.badge === "body" ? (body.badge as ProBadge) : body.badge === "indie" ? "indie" : undefined;
+      const alertPhone = body.alertPhone !== undefined ? String(body.alertPhone).trim().slice(0, 40) : undefined;
+      const smsAlerts = body.smsAlerts !== undefined ? Boolean(body.smsAlerts) : undefined;
+      const phoneForSms = (alertPhone ?? (body.phone !== undefined ? String(body.phone) : "")).replace(/\D/g, "");
+      if (smsAlerts && phoneForSms.length < 10) {
+        throw new Error("Enter a 10-digit mobile phone number to enable SMS alerts");
+      }
       const profile = updateMechanicProfile(user.id, {
         shopName: body.shopName ? String(body.shopName) : undefined,
         badge,
@@ -47,6 +53,9 @@ export async function PATCH(request: Request) {
         barArd: body.barArd !== undefined ? String(body.barArd).toUpperCase() : undefined,
         barVerified: body.barArd !== undefined ? String(body.barArd).trim().length >= 5 : undefined,
         aseCertified: body.aseCertified !== undefined ? Boolean(body.aseCertified) : undefined,
+        alertPhone,
+        emailAlerts: body.emailAlerts !== undefined ? Boolean(body.emailAlerts) : undefined,
+        smsAlerts,
       });
       return Response.json({ user: updated, profile });
     }

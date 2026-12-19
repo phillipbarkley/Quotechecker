@@ -145,6 +145,11 @@ export type MechanicProfile = {
   aseCertified: boolean;
   planId: string;
   creditBalance: number;
+  alertPhone?: string;
+  emailAlerts?: boolean;
+  smsAlerts?: boolean;
+  unsubscribeToken?: string;
+  unsubscribedAt?: string | null;
 };
 
 export type MechanicPublic = MechanicProfile & {
@@ -337,6 +342,69 @@ export type ShopAlertSignup = {
   city: string;
   zip: string;
   specialties: string[];
+  emailAlerts?: boolean;
+  smsAlerts?: boolean;
+  unsubscribeToken?: string;
+  unsubscribedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type NotificationKind = "new_job" | "new_bid" | "bid_accepted";
+export type NotificationChannel = "in_app" | "email" | "sms";
+export type NotificationDeliveryStatus = "sent" | "skipped_no_provider" | "failed";
+export type NotificationRecipientType = "shop_account" | "shop_alert_lead" | "driver";
+
+export type NotificationItem = {
+  id: string;
+  userId: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  href: string;
+  jobId: string;
+  bidId: string;
+  readAt: string | null;
+  createdAt: string;
+};
+
+export type NotificationDelivery = {
+  id: string;
+  eventKind: NotificationKind;
+  channel: NotificationChannel;
+  recipientType: NotificationRecipientType;
+  recipientId: string;
+  destination: string;
+  jobId: string;
+  bidId: string;
+  status: NotificationDeliveryStatus;
+  provider: string;
+  providerMessageId: string;
+  error: string;
+  createdAt: string;
+};
+
+export type NotificationProviderStatus = {
+  email: {
+    provider: "resend";
+    configured: boolean;
+    fromEmail: string;
+  };
+  sms: {
+    provider: "twilio";
+    configured: boolean;
+  };
+};
+
+export type NotificationDeliverySummary = {
+  total: number;
+  sent: number;
+  skippedNoProvider: number;
+  failed: number;
+  byChannel: {
+    in_app: number;
+    email: number;
+    sms: number;
+  };
+  recent: NotificationDelivery[];
 };

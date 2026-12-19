@@ -26,7 +26,28 @@ export function useSession() {
 
 export function TopActions() {
   const { user, ready } = useSession();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const pathname = usePathname();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!user) {
+      setUnreadCount(0);
+      return;
+    }
+    let active = true;
+    fetch("/api/notifications?limit=1")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.unreadCount === "number") {
+          setUnreadCount(data.unreadCount);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, pathname]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -44,6 +65,17 @@ export function TopActions() {
   }
   return (
     <nav className="nav-pills">
+      <Link
+        href="/notifications"
+        className="notif-bell"
+        aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5" />
+          <path d="M9 17a3 3 0 0 0 6 0" />
+        </svg>
+        {unreadCount > 0 ? <span className="notif-badge">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
+      </Link>
       <Link href={user.role === "mechanic" ? "/pro/dashboard" : "/jobs"}>{user.avatarInitials}</Link>
       <button className="nav-text-btn" type="button" onClick={logout}>
         Log out

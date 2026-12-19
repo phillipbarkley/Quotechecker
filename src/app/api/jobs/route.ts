@@ -1,8 +1,9 @@
 import { currentUser } from "@/lib/auth";
-import { createJob, getOrCreateReferral, getUser, listOpenJobs } from "@/lib/db";
+import { createJob, getJobDetail, getOrCreateReferral, getUser, listOpenJobs } from "@/lib/db";
 import { currentDeviceId, ensureDeviceId } from "@/lib/device";
 import { isValidZip, normalizeZip } from "@/lib/format";
 import { HttpError, jsonError, readJson } from "@/lib/http";
+import { notifyLocalShopsOfNewJob } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -52,6 +53,10 @@ export async function POST(request: Request) {
       vehicleId: typeof body.vehicleId === "string" ? body.vehicleId : null,
       priority: Boolean(referral.perks?.priorityBidBoost),
     });
+    const detail = getJobDetail(job.id);
+    if (detail) {
+      await notifyLocalShopsOfNewJob(detail).catch(() => {});
+    }
     return Response.json({ job }, { status: 201 });
   } catch (error) {
     return jsonError(error);
