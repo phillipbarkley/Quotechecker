@@ -3,28 +3,53 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { money, vehicleLabel } from "@/lib/format";
-import type { JobDetail } from "@/lib/types";
+import type { JobDetail, PublicUser } from "@/lib/types";
 
 export function JobsInbox() {
   const [jobs, setJobs] = useState<JobDetail[]>([]);
+  const [user, setUser] = useState<PublicUser | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  function load() {
+    setLoading(true);
+    Promise.all([fetch("/api/auth/me").then((res) => res.json()), fetch("/api/jobs?mine=1").then(async (res) => ({ res, data: await res.json() }))])
+      .then(([me, jobsResult]) => {
+        setUser(me.user ?? null);
+        if (me.user?.role === "mechanic") {
+          setError("Shop accounts browse open jobs on the shop page.");
+          return;
+        }
+        if (!jobsResult.res.ok) {
+          setError(jobsResult.data.error || "Sign in to see your jobs");
+          return;
+        }
+        setJobs(jobsResult.data.jobs ?? []);
+        setError("");
+      })
+      .catch(() => setError("Could not load your jobs. Try again."))
+      .finally(() => setLoading(false));
+  }
 
   useEffect(() => {
-    fetch("/api/jobs?mine=1")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.jobs) setJobs(data.jobs);
-        else setError(data.error || "Sign in to see your jobs");
-      });
+    load();
   }, []);
 
+  if (loading) return <div className="skeleton card">Loading jobs…</div>;
+
   if (error) {
+    const shop = user?.role === "mechanic";
     return (
-      <section className="card">
+      <section className="card empty-state">
         <p className="error">{error}</p>
-        <Link className="btn btn-primary" href="/login?next=/jobs" style={{ display: "block", textAlign: "center" }}>
-          Log in
+        <Link className="btn btn-hero btn-primary" href={shop ? "/shops" : "/login?next=/jobs"}>
+          {shop ? "Browse Open Jobs" : "Log in"}
         </Link>
+        {shop ? null : (
+          <Link className="btn btn-hero btn-ghost" href="/signup?next=/jobs">
+            Create Driver Account
+          </Link>
+        )}
       </section>
     );
   }
@@ -40,20 +65,24 @@ export function JobsInbox() {
         <p>Compare local bids, message shops, and track accepted work.</p>
       </section>
       {jobs.length === 0 ? (
-        <div className="card">
-          <p className="muted">No jobs yet. Scan a quote and save it to your garage.</p>
-        </div>
+        <section className="card empty-state">
+          <p className="muted">No jobs yet. Check a repair quote, then ask local shops to bid.</p>
+          <Link className="btn btn-hero btn-primary" href="/submit">
+            Submit a Repair Quote
+          </Link>
+        </section>
       ) : (
         jobs.map((job) => (
-          <Link className="card" href={`/job/${job.id}`} key={job.id} style={{ display: "block" }}>
+          <Link className="card job-card" href={`/job/${job.id}`} key={job.id}>
             <p className="section-label">
               {job.quote.source === "sample" ? "Sample · " : ""}
               {job.status}
             </p>
             <strong>{vehicleLabel(job.quote.year, job.quote.make, job.quote.model)}</strong>
             <p className="muted">
-              Dealer {money(job.quote.total)} · {job.bids.length} bids · {job.messages.length} messages
+              Original quote {money(job.quote.total)} · {job.bids.length} bid{job.bids.length === 1 ? "" : "s"}
             </p>
+            <span className="btn btn-hero btn-primary">{job.bids.length ? "Compare Bids" : "View Job"}</span>
           </Link>
         ))
       )}

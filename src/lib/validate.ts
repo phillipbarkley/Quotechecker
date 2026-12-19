@@ -105,12 +105,12 @@ export function parseBidInput(body: unknown): {
   const warranty = text(data.warranty, 80);
   const notes = text(data.notes, MAX_NOTE);
   const serviceType: ServiceType = data.serviceType === "mobile" ? "mobile" : "shop";
-  if (!mechanicName || !shopName) throw new HttpError("Enter your name and shop name");
-  if (!looksLikeContact(phone)) throw new HttpError("Enter a phone number");
-  if (price <= 0) throw new HttpError("Enter a bid price");
-  if (price > 50000) throw new HttpError("That bid price looks too high");
-  if (!availability) throw new HttpError("Enter earliest availability");
-  if (!warranty) throw new HttpError("Enter the warranty");
+  if (!mechanicName || !shopName) throw new HttpError("Enter the shop name drivers will see on your bid");
+  if (!looksLikeContact(phone)) throw new HttpError("Enter a 10-digit shop phone");
+  if (price <= 0) throw new HttpError("Enter your out-the-door price in dollars");
+  if (price > 50000) throw new HttpError("That price looks too high. Check the dollar amount.");
+  if (!availability) throw new HttpError("Say when you can start or finish the repair");
+  if (!warranty) throw new HttpError("Tell the driver how long parts and labor are covered");
   if (data.priceLock === false) throw new HttpError("Confirm the Price-Lock commitment before submitting");
   return {
     mechanicName,

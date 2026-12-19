@@ -2,25 +2,31 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BidCompareList } from "@/components/BidCompareList";
+import { RecoveryCard } from "@/components/RecoveryCard";
 import { Scorecard } from "@/components/Scorecard";
 import { ShareCard } from "@/components/ShareCard";
 import { money, vehicleLabel } from "@/lib/format";
-import type { JobDetail, StoredQuote } from "@/lib/types";
+import type { JobDetail, PublicUser, StoredQuote } from "@/lib/types";
 
 export function QuoteDetail({ quoteId, siteUrl }: { quoteId: string; siteUrl: string }) {
   const [quote, setQuote] = useState<StoredQuote | null>(null);
   const [job, setJob] = useState<JobDetail | null>(null);
+  const [user, setUser] = useState<PublicUser | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/quotes/${quoteId}`)
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Quote not found");
-        setQuote(data.quote);
-        setJob(data.job ?? null);
+    Promise.all([
+      fetch(`/api/quotes/${encodeURIComponent(quoteId)}`).then(async (res) => ({ res, data: await res.json() })),
+      fetch("/api/auth/me").then((res) => res.json()),
+    ])
+      .then(([quoteResult, me]) => {
+        if (!quoteResult.res.ok) throw new Error(quoteResult.data.error || "Quote not found");
+        setQuote(quoteResult.data.quote);
+        setJob(quoteResult.data.job ?? null);
+        setUser(me.user ?? null);
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load this quote"));
   }, [quoteId]);
@@ -55,27 +61,43 @@ export function QuoteDetail({ quoteId, siteUrl }: { quoteId: string; siteUrl: st
     }
   }
 
+  async function acceptBid(bidId: string) {
+    if (!job) return;
+    if (!user) {
+      window.location.href = `/login?next=/quote/${quoteId}`;
+      return;
+    }
+    const res = await fetch(`/api/jobs/${job.id}/accept`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bidId }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not accept that bid");
+    setJob(data.job);
+  }
+
   if (error && !quote) {
     return (
-      <section className="card empty-state">
-        <p className="error">{error}</p>
-        <Link className="btn btn-hero btn-primary" href="/submit">
-          Submit a Quote
-        </Link>
-      </section>
+      <RecoveryCard
+        title="This quote is not available"
+        detail={error}
+        primaryHref="/submit"
+        primaryLabel="Submit a Quote"
+        secondaryHref="/"
+        secondaryLabel="Back Home"
+      />
     );
   }
   if (!quote) return <div className="skeleton card">Loading quote…</div>;
 
-  const bids = [...(job?.bids ?? [])].sort((a, b) => a.price - b.price);
+  const bids = [...(job?.bids ?? [])].sort((a, b) => b.bestValueScore - a.bestValueScore || a.price - b.price);
 
   return (
     <div className="stack">
       <section className="hero">
         <p className="eyebrow">Quote detail</p>
-        <h1>
-          {vehicleLabel(quote.year, quote.make, quote.model)}
-        </h1>
+        <h1>{vehicleLabel(quote.year, quote.make, quote.model)}</h1>
         <p>
           ZIP {quote.zip} · {job ? `${bids.length} shop bids` : "Waiting for local bids"}
         </p>
@@ -104,40 +126,21 @@ export function QuoteDetail({ quoteId, siteUrl }: { quoteId: string; siteUrl: st
       <ShareCard quoteId={quote.id} siteUrl={siteUrl} initialQuote={quote} embedded />
       <Scorecard quote={quote} />
 
-      <section className="stack">
-        <p className="section-label">Shop bids</p>
-        {bids.length === 0 ? (
-          <section className="card empty-state">
-            <p className="muted">No shop bids yet. Ask local shops to beat this quote.</p>
-            <button className="btn btn-hero btn-primary" type="button" onClick={getBids} disabled={busy}>
-              {busy ? "Opening…" : "Get Lower Bids"}
-            </button>
-          </section>
-        ) : (
-          bids.map((bid) => (
-            <article className="card bid-card" key={bid.id}>
-              <div className="badge-row">
-                <span className="savings-badge win">{money(Math.max(0, quote.total - bid.price))} saved</span>
-                {bid.isSample ? <span className="trust-badge">Sample</span> : null}
-              </div>
-              <strong>{bid.shopName}</strong>
-              <div className="bid-price">{money(bid.price)}</div>
-              <p className="muted">
-                {bid.reviewCount ? `${bid.rating.toFixed(1)}★ (${bid.reviewCount})` : "New shop"} · {bid.warranty} · {bid.availability}
-              </p>
-              {bid.notes ? <p className="muted">{bid.notes}</p> : null}
-              {job ? (
-                <Link className="btn btn-hero btn-primary" href={`/job/${job.id}`}>
-                  Accept Bid
-                </Link>
-              ) : null}
-            </article>
-          ))
-        )}
-        {job ? (
-          <p className="muted">Compare the offers, then tap Accept Bid to lock in your savings.</p>
-        ) : null}
-      </section>
+      {job ? (
+        <BidCompareList job={job} bids={bids} user={user} acceptHref={`/quote/${quote.id}`} onAccept={acceptBid} />
+      ) : (
+        <section className="card empty-state">
+          <p className="muted">No shop bids yet. Ask local shops to beat this quote.</p>
+          <button className="btn btn-hero btn-primary" type="button" onClick={getBids} disabled={busy}>
+            {busy ? "Opening…" : "Get Lower Bids"}
+          </button>
+        </section>
+      )}
+      {job ? (
+        <Link className="btn btn-hero btn-ghost" href={`/job/${job.id}`}>
+          Open Bid Room
+        </Link>
+      ) : null}
       {error ? <p className="error">{error}</p> : null}
     </div>
   );

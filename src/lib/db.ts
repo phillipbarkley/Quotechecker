@@ -961,11 +961,12 @@ export function getMechanicProfile(userId: string): MechanicProfile | null {
 export function updateMechanicProfile(userId: string, patch: Partial<MechanicProfile>): MechanicProfile {
   const current = getMechanicProfile(userId);
   if (!current) throw new Error("Mechanic profile not found");
+  const definedPatch = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined)) as Partial<MechanicProfile>;
   const next: MechanicProfile = {
     ...current,
-    ...patch,
+    ...definedPatch,
     userId,
-    specialties: patch.specialties ?? current.specialties,
+    specialties: definedPatch.specialties ?? current.specialties,
   };
   getDb()
     .prepare(

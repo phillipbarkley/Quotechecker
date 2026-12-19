@@ -1,70 +1,104 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { RecoveryCard } from "@/components/RecoveryCard";
+import { bidDraftIsValid, bidSavings, parseBidPrice, validateBidDraft, type BidDraft, type BidDraftErrors } from "@/lib/bid-form";
 import { money, vehicleLabel } from "@/lib/format";
-import { StepGuide } from "@/components/StepGuide";
-import type { JobDetail } from "@/lib/types";
+import { isShopProfileComplete } from "@/lib/shop-onboarding";
+import type { JobDetail, MechanicProfile, PublicUser } from "@/lib/types";
 
 const MEMORY_KEY = "qc_mechanic_profile";
 
+type Stage = "form" | "review" | "done";
+
 export function BidForm({ jobId }: { jobId: string }) {
   const [job, setJob] = useState<JobDetail | null>(null);
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [profile, setProfile] = useState<MechanicProfile | null>(null);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [price, setPrice] = useState("");
-  const [availability, setAvailability] = useState("Tomorrow");
-  const [notes, setNotes] = useState("");
+  const [stage, setStage] = useState<Stage>("form");
+  const [fieldErrors, setFieldErrors] = useState<BidDraftErrors>({});
+  const [draft, setDraft] = useState<BidDraft>({
+    shopName: "",
+    phone: "",
+    price: "",
+    warranty: "12 months / 12k miles",
+    availability: "Tomorrow",
+    notes: "",
+  });
   const [mechanicName, setMechanicName] = useState("Shop owner");
-  const [shopName, setShopName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [warranty, setWarranty] = useState("12 months / 12k miles");
-  const [needsShop, setNeedsShop] = useState(true);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(MEMORY_KEY);
     if (saved) {
       try {
-        const profile = JSON.parse(saved) as Record<string, string>;
-        setMechanicName(profile.mechanicName || "Shop owner");
-        setShopName(profile.shopName ?? "");
-        setPhone(profile.phone ?? "");
-        setWarranty(profile.warranty || "12 months / 12k miles");
-        if (profile.shopName && profile.phone) setNeedsShop(false);
+        const stored = JSON.parse(saved) as Record<string, string>;
+        setMechanicName(stored.mechanicName || "Shop owner");
+        setDraft((current) => ({
+          ...current,
+          shopName: stored.shopName ?? current.shopName,
+          phone: stored.phone ?? current.phone,
+          warranty: stored.warranty || current.warranty,
+        }));
       } catch {
         undefined;
       }
     }
-    fetch(`/api/jobs/${jobId}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.job) setJob(data.job);
-        else setError(data.error || "Job not found");
-      })
-      .catch(() => setError("Could not load this job"));
-    fetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.user?.role === "mechanic") {
-          setMechanicName(data.user.name || "Shop owner");
-          if (data.profile) {
-            setShopName(data.profile.shopName || "");
-            setPhone(data.profile.phone || "");
-            setWarranty(data.profile.warranty || "12 months / 12k miles");
-            if (data.profile.shopName && data.profile.phone) setNeedsShop(false);
+
+    Promise.all([
+      fetch(`/api/jobs/${encodeURIComponent(jobId)}`).then(async (res) => ({ res, data: await res.json() })),
+      fetch("/api/auth/me").then((res) => res.json()),
+    ])
+      .then(([jobResult, me]) => {
+        if (!jobResult.res.ok || !jobResult.data.job) {
+          setLoadError(jobResult.data.error || "Job not found");
+        } else {
+          setJob(jobResult.data.job);
+        }
+        setUser(me.user ?? null);
+        setProfile(me.profile ?? null);
+        if (me.user?.role === "mechanic") {
+          setMechanicName(me.user.name || "Shop owner");
+          if (me.profile) {
+            setDraft((current) => ({
+              ...current,
+              shopName: me.profile.shopName || current.shopName,
+              phone: me.profile.phone || current.phone,
+              warranty: me.profile.warranty || current.warranty,
+            }));
           }
         }
       })
-      .catch(() => undefined);
+      .catch(() => setLoadError("Could not load this job. Check the link and try again."))
+      .finally(() => setReady(true));
   }, [jobId]);
 
-  async function submit(event: React.FormEvent) {
+  const priceNumber = parseBidPrice(draft.price);
+  const savings = useMemo(() => (job && Number.isFinite(priceNumber) ? bidSavings(job.quote.total, priceNumber) : 0), [job, priceNumber]);
+
+  function update<K extends keyof BidDraft>(key: K, value: BidDraft[K]) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function reviewBid(event: React.FormEvent) {
     event.preventDefault();
-    if (!shopName.trim() || !phone.trim()) {
-      setNeedsShop(true);
-      setError("Add your shop name and phone once. We’ll remember them.");
+    if (!job) return;
+    const errors = validateBidDraft(draft, job.quote.total);
+    setFieldErrors(errors);
+    if (!bidDraftIsValid(draft, job.quote.total)) {
+      setError("Fix the highlighted fields, then review your bid.");
       return;
     }
+    setError("");
+    setStage("review");
+  }
+
+  async function sendBid() {
+    if (!job) return;
     setBusy(true);
     setError("");
     try {
@@ -73,20 +107,22 @@ export function BidForm({ jobId }: { jobId: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mechanicName,
-          shopName,
-          phone,
-          price: Number(price),
-          availability,
-          warranty,
-          notes,
+          shopName: draft.shopName,
+          phone: draft.phone,
+          price: parseBidPrice(draft.price),
+          availability: draft.availability,
+          warranty: draft.warranty,
+          notes: draft.notes,
           priceLock: true,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not send bid");
-      window.localStorage.setItem(MEMORY_KEY, JSON.stringify({ mechanicName, shopName, phone, warranty }));
-      setNeedsShop(false);
-      setDone(true);
+      window.localStorage.setItem(
+        MEMORY_KEY,
+        JSON.stringify({ mechanicName, shopName: draft.shopName, phone: draft.phone, warranty: draft.warranty }),
+      );
+      setStage("done");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send bid");
     } finally {
@@ -94,87 +130,169 @@ export function BidForm({ jobId }: { jobId: string }) {
     }
   }
 
-  if (error && !job) return <p className="error">{error}</p>;
-  if (!job) return <p className="muted">Loading job…</p>;
+  if (!ready) return <div className="skeleton card">Loading job…</div>;
+
+  if (loadError || !job) {
+    return (
+      <RecoveryCard
+        title="This job is not available"
+        detail={loadError || "The bid link may be old or mistyped. Open jobs are listed on the shop page."}
+        primaryHref="/shops"
+        primaryLabel="Browse Open Jobs"
+        secondaryHref="/claim"
+        secondaryLabel="Shop Setup"
+      />
+    );
+  }
 
   const repair = job.quote.items[0]?.description || "Repair";
-  const savings = price ? Math.max(0, job.quote.total - Number(price)) : 0;
+  const loginNext = `/login?role=mechanic&next=${encodeURIComponent(`/bid/${jobId}`)}`;
+  const signupNext = `/signup?role=mechanic&next=${encodeURIComponent(`/bid/${jobId}`)}`;
 
   return (
     <div className="stack">
-      <StepGuide
-        title="How to Place a Bid — 3 Easy Steps"
-        steps={[
-          {
-            title: "Pick an open repair quote near you",
-            detail: "You’re on the job now. Review the car, repair, and price to beat.",
-          },
-          {
-            title: "Enter your lower price, warranty, and turnaround time",
-            detail: "Add a short note if the driver should know about parts or timing.",
-          },
-          {
-            title: "Hit Submit Bid — the driver gets notified right away",
-            detail: "The driver can compare your offer with the other shop bids.",
-          },
-        ]}
-      />
+      <section className="hero">
+        <p className="eyebrow">Send a bid</p>
+        <h1>
+          Beat this
+          <br />
+          <span>repair quote.</span>
+        </h1>
+        <p>Review the car and price, enter a lower offer, then confirm before you send it.</p>
+      </section>
 
       <section className="card job-card">
         <p className="section-label">ZIP {job.zip}</p>
-        <h1 className="card-title">{vehicleLabel(job.quote.year, job.quote.make, job.quote.model)}</h1>
+        <h2 className="card-title">{vehicleLabel(job.quote.year, job.quote.make, job.quote.model)}</h2>
         <p>{repair}</p>
         <p className="muted">Price to beat</p>
         <div className="big-money">{money(job.quote.total)}</div>
+        <p className="muted">Driver contact stays private until they accept a bid.</p>
       </section>
 
-      {done ? (
-        <section className="card">
-          <p className="success">Bid sent. The driver can see it on their tracking page right away.</p>
+      {!user ? (
+        <section className="card empty-state">
+          <p>Create a shop account or log in to send this bid.</p>
+          <Link className="btn btn-hero btn-shop" href={signupNext}>
+            Create Shop Account
+          </Link>
+          <Link className="btn btn-hero btn-ghost" href={loginNext}>
+            Shop Log In
+          </Link>
+        </section>
+      ) : user.role !== "mechanic" ? (
+        <RecoveryCard
+          title="This page is for repair shops"
+          detail="Driver accounts compare bids. Switch to a shop account to send an offer."
+          primaryHref="/claim"
+          primaryLabel="Shop Setup"
+          secondaryHref="/jobs"
+          secondaryLabel="Driver Jobs"
+        />
+      ) : !isShopProfileComplete(profile) ? (
+        <section className="card empty-state">
+          <p>Finish your shop profile before sending a bid. Drivers need your shop name, city, specialties, and phone on file.</p>
+          <Link className="btn btn-hero btn-shop" href="/pro/profile">
+            Complete Shop Profile
+          </Link>
         </section>
       ) : job.status !== "open" ? (
-        <p className="error">This job is no longer taking bids.</p>
+        <RecoveryCard
+          title="This job is no longer taking bids"
+          detail="The driver already accepted an offer or closed the job. Browse other open local quotes."
+          primaryHref="/shops"
+          primaryLabel="Browse Open Jobs"
+        />
+      ) : stage === "done" ? (
+        <section className="card empty-state">
+          <p className="success">Bid sent. The driver can compare it on their quote page right away.</p>
+          <p className="muted">
+            Your offer: {money(priceNumber)} · driver saves {money(savings)}. Your phone stays private until they accept.
+          </p>
+          <Link className="btn btn-hero btn-primary" href="/shops">
+            Browse More Jobs
+          </Link>
+          <Link className="btn btn-hero btn-ghost" href="/pro/dashboard">
+            Open Shop Dashboard
+          </Link>
+        </section>
+      ) : stage === "review" ? (
+        <section className="card confirm-card">
+          <p className="section-label">Review your bid</p>
+          <div className="compare-grid">
+            <div>
+              <span className="muted">Your price</span>
+              <b>{money(priceNumber)}</b>
+            </div>
+            <div>
+              <span className="muted">Driver saves</span>
+              <b>{money(savings)}</b>
+            </div>
+          </div>
+          <p>
+            <strong>{draft.shopName}</strong>
+          </p>
+          <p className="muted">Warranty: {draft.warranty}</p>
+          <p className="muted">Turnaround: {draft.availability}</p>
+          {draft.notes ? <p className="muted">Note: {draft.notes}</p> : null}
+          <p className="muted">Phone on file: {draft.phone}. The driver sees it only after accepting.</p>
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn btn-hero btn-primary" type="button" disabled={busy} onClick={sendBid}>
+            {busy ? "Sending…" : "Send Bid"}
+          </button>
+          <button className="btn btn-hero btn-ghost" type="button" onClick={() => setStage("form")}>
+            Edit Bid
+          </button>
+        </section>
       ) : (
-        <form className="card bid-drawer" onSubmit={submit}>
+        <form className="card bid-drawer" onSubmit={reviewBid}>
           <p className="section-label">Your bid</p>
-          {needsShop ? (
-            <>
-              <label className="field">
-                <span>Shop name</span>
-                <input value={shopName} onChange={(event) => setShopName(event.target.value)} />
-                <small className="field-help">Shown to the driver on your bid card.</small>
-              </label>
-              <label className="field">
-                <span>Phone</span>
-                <input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" />
-                <small className="field-help">Shared only after the driver accepts your bid.</small>
-              </label>
-            </>
-          ) : null}
           <label className="field">
-            <span>Your price</span>
-            <input inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} placeholder={String(Math.round(job.quote.analysis.fairHigh))} />
-            <small className="field-help">Enter a lower out-the-door price than {money(job.quote.total)}.</small>
+            <span>Shop name</span>
+            <input value={draft.shopName} onChange={(event) => update("shopName", event.target.value)} />
+            <small className="field-help">Shown to the driver on your bid card.</small>
+            {fieldErrors.shopName ? <small className="error">{fieldErrors.shopName}</small> : null}
+          </label>
+          <label className="field">
+            <span>Shop phone</span>
+            <input value={draft.phone} onChange={(event) => update("phone", event.target.value)} inputMode="tel" />
+            <small className="field-help">Shared only after the driver accepts your bid.</small>
+            {fieldErrors.phone ? <small className="error">{fieldErrors.phone}</small> : null}
+          </label>
+          <label className="field">
+            <span>Your out-the-door price</span>
+            <input
+              inputMode="decimal"
+              value={draft.price}
+              onChange={(event) => update("price", event.target.value)}
+              placeholder={String(Math.max(1, Math.round(job.quote.total - 100)))}
+            />
+            <small className="field-help">Enter a lower total than {money(job.quote.total)}, including parts and labor.</small>
+            {fieldErrors.price ? <small className="error">{fieldErrors.price}</small> : null}
           </label>
           <label className="field">
             <span>Warranty</span>
-            <input value={warranty} onChange={(event) => setWarranty(event.target.value)} placeholder="12 months / 12k miles" />
+            <input value={draft.warranty} onChange={(event) => update("warranty", event.target.value)} placeholder="12 months / 12k miles" />
             <small className="field-help">Tell the driver how long parts and labor are covered.</small>
+            {fieldErrors.warranty ? <small className="error">{fieldErrors.warranty}</small> : null}
           </label>
           <label className="field">
-            <span>Turnaround time</span>
-            <input value={availability} onChange={(event) => setAvailability(event.target.value)} placeholder="Tomorrow" />
-            <small className="field-help">When you can start or finish the repair.</small>
+            <span>When you can do the work</span>
+            <input value={draft.availability} onChange={(event) => update("availability", event.target.value)} placeholder="Tomorrow" />
+            <small className="field-help">Examples: Today, Tomorrow, or This week.</small>
+            {fieldErrors.availability ? <small className="error">{fieldErrors.availability}</small> : null}
           </label>
           <label className="field">
-            <span>Short note</span>
-            <input value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="OEM parts included" />
-            <small className="field-help">Optional. Mention parts, mobile service, or anything the driver should know.</small>
+            <span>Short note (optional)</span>
+            <input value={draft.notes} onChange={(event) => update("notes", event.target.value)} placeholder="OEM parts included" />
+            <small className="field-help">Mention parts, mobile service, or anything the driver should know.</small>
           </label>
-          {price ? <p className="success">Driver saves {money(savings)}</p> : null}
+          {Number.isFinite(priceNumber) && priceNumber > 0 && job.quote.total > priceNumber ? (
+            <p className="success">Driver saves {money(savings)}</p>
+          ) : null}
           {error ? <p className="error">{error}</p> : null}
-          <button className="btn btn-hero btn-primary" type="submit" disabled={busy}>
-            {busy ? "Sending…" : "Submit Bid"}
+          <button className="btn btn-hero btn-primary" type="submit">
+            Review Bid
           </button>
         </form>
       )}

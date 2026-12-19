@@ -27,20 +27,21 @@ test("Quote submission lives on a dedicated 3-step page", () => {
   assert.match(guide, /Step \{step\} of \{total\}/);
 });
 
-test("Shop page explains how to place a bid in 3 steps", () => {
+test("Shop page leads invited shops through setup and open jobs", () => {
   const shops = fs.readFileSync(new URL("../src/components/ShopsClient.tsx", import.meta.url), "utf8");
-  assert.match(shops, /How to Place a Bid — 3 Easy Steps/);
-  assert.match(shops, /Pick an open repair quote near you/);
+  assert.match(shops, /ShopOnboardingChecklist/);
+  assert.match(shops, /Browse Open Jobs|Set Up Shop to Bid|Beat This Quote/);
+  assert.match(shops, /Get Free Local Quote Alerts/);
 });
 
-test("Shop bidding uses one Beat This Quote action and three quick fields", () => {
+test("Shop bidding uses plain-English fields, a review step, and confirmation", () => {
   const bid = fs.readFileSync(new URL("../src/components/BidForm.tsx", import.meta.url), "utf8");
-  assert.match(bid, /Submit Bid/);
-  assert.match(bid, /Your price/);
-  assert.match(bid, /Turnaround time/);
+  assert.match(bid, /Review Bid/);
+  assert.match(bid, /Send Bid/);
+  assert.match(bid, /Your out-the-door price/);
+  assert.match(bid, /When you can do the work/);
   assert.match(bid, /Warranty/);
-  assert.match(bid, /Submit Bid/);
-  assert.match(bid, /How to Place a Bid — 3 Easy Steps/);
+  assert.match(bid, /Bid sent/);
 });
 
 test("Public login and signup pages hide demo credentials", () => {

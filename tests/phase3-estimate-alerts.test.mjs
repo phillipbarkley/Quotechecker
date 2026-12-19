@@ -47,11 +47,13 @@ test("Estimate CTA pre-fills /submit with repair, vehicle, and ZIP", () => {
 
 test("Shop alert signup stores leads in additive SQLite tables", () => {
   const shops = read("../src/components/ShopsClient.tsx");
+  const alertsPage = read("../src/app/shops/alerts/page.tsx");
   const form = read("../src/components/ShopAlertForm.tsx");
   const route = read("../src/app/api/shop-alerts/route.ts");
   const db = read("../src/lib/db.ts");
   const validate = read("../src/lib/validate.ts");
-  assert.match(shops, /ShopAlertForm/);
+  assert.match(shops, /\/shops\/alerts/);
+  assert.match(alertsPage, /ShopAlertForm/);
   assert.match(form, /Get Free Local Quote Alerts/);
   assert.match(form, /Shop name/);
   assert.match(form, /Contact name/);

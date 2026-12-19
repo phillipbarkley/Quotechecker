@@ -1,7 +1,9 @@
 import { currentUser } from "@/lib/auth";
 import { addBid, getJobDetail, getMechanicProfile } from "@/lib/db";
-import { jsonError, readJson } from "@/lib/http";
+import { HttpError, jsonError, readJson } from "@/lib/http";
+import { bidForViewer, jobForViewer } from "@/lib/privacy";
 import { rateLimit } from "@/lib/rate-limit";
+import { isShopProfileComplete } from "@/lib/shop-onboarding";
 import { parseBidInput } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -11,12 +13,16 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     rateLimit(request, "bids", 10);
     const { id } = await context.params;
-    if (!getJobDetail(id)) return Response.json({ error: "Job not found" }, { status: 404 });
+    const existing = getJobDetail(id);
+    if (!existing) return Response.json({ error: "Job not found" }, { status: 404 });
     const user = await currentUser();
+    if (!user) throw new HttpError("Sign in with a shop account to send a bid", 401);
+    if (user.role !== "mechanic") throw new HttpError("Sign in with a shop account to send a bid", 403);
+    const profile = getMechanicProfile(user.id);
+    if (!isShopProfileComplete(profile)) throw new HttpError("Complete your shop profile before sending a bid", 400);
     const body = await readJson(request);
-    const profile = user?.role === "mechanic" ? getMechanicProfile(user.id) : null;
     const input = parseBidInput({
-      mechanicName: body.mechanicName || user?.name,
+      mechanicName: body.mechanicName || user.name,
       shopName: body.shopName || profile?.shopName,
       phone: body.phone || profile?.phone,
       price: body.price,
@@ -30,8 +36,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       laborHours: body.laborHours,
       barArd: body.barArd || profile?.barArd,
     });
-    const bid = addBid({ jobId: id, mechanicUserId: user?.role === "mechanic" ? user.id : null, ...input });
-    return Response.json({ bid, job: getJobDetail(id) }, { status: 201 });
+    const bid = addBid({ jobId: id, mechanicUserId: user.id, ...input });
+    const job = getJobDetail(id);
+    return Response.json(
+      {
+        bid: job ? bidForViewer(bid, job, user) : { ...bid, phone: bid.phone },
+        job: job ? jobForViewer(job, user) : null,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     return jsonError(error);
   }

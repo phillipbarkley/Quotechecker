@@ -57,7 +57,7 @@ export function whyNumberOne(bid: Bid, quotedTotal: number): string {
   const saved = Math.max(0, Math.round(quotedTotal - bid.price));
   const rating = bid.reviewCount ? `${bid.rating.toFixed(1)}★` : "New shop";
   const place = bid.isMobile || bid.serviceType === "mobile" ? "Mobile (comes to you)" : `${bid.distanceMiles.toFixed(1)} mi`;
-  return `Saves $${saved} · ${rating} · ${place} · ${bid.availability}`;
+  return `Saves $${saved.toLocaleString("en-US")} · ${rating} · ${place} · ${bid.availability}`;
 }
 
 export function rankBids(job: JobDetail, sort: BidSort = "value"): Bid[] {

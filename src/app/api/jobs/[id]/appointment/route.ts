@@ -1,5 +1,7 @@
-import { confirmAppointment, getJobDetail } from "@/lib/db";
-import { jsonError } from "@/lib/validate";
+import { currentUser } from "@/lib/auth";
+import { confirmAppointment, getJob, getJobDetail } from "@/lib/db";
+import { HttpError, jsonError, readJson } from "@/lib/http";
+import { jobForViewer } from "@/lib/privacy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,10 +9,15 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
-    if (!getJobDetail(id)) return Response.json({ error: "Job not found" }, { status: 404 });
-    const body = (await request.json()) as Record<string, unknown>;
-    const job = confirmAppointment(id, String(body.slot ?? ""), String(body.place ?? ""));
-    return Response.json({ job });
+    const user = await currentUser();
+    if (!user) throw new HttpError("Sign in to confirm an appointment", 401);
+    const existing = getJob(id);
+    if (!existing) return Response.json({ error: "Job not found" }, { status: 404 });
+    if (existing.userId && existing.userId !== user.id) throw new HttpError("Only the driver can confirm the appointment", 403);
+    const body = await readJson(request);
+    confirmAppointment(id, String(body.slot ?? ""), String(body.place ?? ""));
+    const job = getJobDetail(id);
+    return Response.json({ job: job ? jobForViewer(job, user) : null });
   } catch (error) {
     return jsonError(error);
   }
