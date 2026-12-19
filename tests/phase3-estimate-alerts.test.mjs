@@ -39,7 +39,7 @@ test("Estimate CTA pre-fills /submit with repair, vehicle, and ZIP", () => {
   const submit = read("../src/components/SubmitQuoteClient.tsx");
   const lib = read("../src/lib/fair-price.ts");
   assert.match(lib, /from: "estimate"/);
-  assert.match(submit, /params.get\("from"\) !== "estimate"/);
+  assert.match(submit, /from !== "estimate"/);
   assert.match(submit, /params.get\("repair"\)/);
   assert.match(submit, /params.get\("year"\)/);
   assert.match(submit, /params.get\("zip"\)/);

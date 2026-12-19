@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   ESTIMATE_CATEGORIES,
@@ -8,6 +9,7 @@ import {
   VEHICLE_TIERS,
   estimateFairPrice,
   estimateSubmitHref,
+  isEstimateCategory,
   type EstimateCategoryId,
   type VehicleTierId,
 } from "@/lib/fair-price";
@@ -16,10 +18,15 @@ import { money } from "@/lib/format";
 const CURRENT_YEAR = new Date().getFullYear();
 
 export function EstimateClient() {
-  const [categoryId, setCategoryId] = useState<EstimateCategoryId>("brakes");
+  const params = useSearchParams();
+  const initialRepair = params.get("repair") ?? "";
+  const initialPlace = params.get("place") ?? "";
+  const [categoryId, setCategoryId] = useState<EstimateCategoryId>(
+    isEstimateCategory(initialRepair) ? initialRepair : "brakes",
+  );
   const [tier, setTier] = useState<VehicleTierId>("sedan");
   const [year, setYear] = useState("2018");
-  const [place, setPlace] = useState("");
+  const [place, setPlace] = useState(initialPlace);
 
   const estimate = useMemo(
     () =>
@@ -145,6 +152,9 @@ export function EstimateClient() {
 
       <p className="muted year-help">
         Years from 1980 to {CURRENT_YEAR + 1} work here. Final pricing still needs a written estimate from the shop you choose.
+      </p>
+      <p>
+        <Link href="/cost">Browse Inland Empire and Orange County repair-cost pages</Link>
       </p>
     </div>
   );

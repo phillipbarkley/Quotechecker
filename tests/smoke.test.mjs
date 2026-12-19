@@ -10,12 +10,33 @@ async function get(path) {
 }
 
 test("smoke pages and APIs", { skip: !BASE }, async () => {
-  for (const path of ["/", "/estimate", "/submit", "/feed", "/shops", "/mechanics", "/claim", "/terms", "/privacy", "/login", "/signup"]) {
+  for (const path of ["/", "/estimate", "/submit", "/feed", "/shops", "/cost", "/cost/riverside-brake-repair", "/mechanics", "/claim", "/terms", "/privacy", "/login", "/signup"]) {
     const { res, text } = await get(path);
     assert.equal(res.status, 200, `${path} should return 200`);
     assert.match(text, /QuoteChecker/);
     assert.doesNotMatch(text, /demo1234|OPENAI_API_KEY|Works without API keys/);
   }
+
+  const costIndex = await get("/cost");
+  assert.match(costIndex.text, /Local repair/);
+  assert.match(costIndex.text, /riverside-brake-repair/);
+
+  const riversideBrakes = await get("/cost/riverside-brake-repair");
+  assert.match(riversideBrakes.text, /Brake &amp; Rotor Repair Cost in Riverside, CA|Brake & Rotor Repair Cost in Riverside, CA/);
+  assert.match(riversideBrakes.text, /Typical Dealer Quote Range/);
+  assert.match(riversideBrakes.text, /FAQPage/);
+  assert.match(riversideBrakes.text, /Check My Riverside Brake Repair Quote Free/);
+
+  const sitemap = await get("/sitemap.xml");
+  assert.equal(sitemap.res.status, 200);
+  assert.match(sitemap.text, /\/cost\/riverside-brake-repair/);
+  assert.match(sitemap.text, /\/cost\/irvine-alternator-replacement/);
+  assert.match(sitemap.text, /\/estimate/);
+
+  const robots = await get("/robots.txt");
+  assert.equal(robots.res.status, 200);
+  assert.match(robots.text, /sitemap\.xml/i);
+  assert.match(robots.text, /Allow: \//);
 
   const mechanics = await fetch(`${BASE}/api/mechanics`).then((res) => res.json());
   assert.ok(Array.isArray(mechanics.mechanics));

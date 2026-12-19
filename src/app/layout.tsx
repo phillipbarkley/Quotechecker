@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Outfit } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { publicSiteUrl } from "@/lib/public-url";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -17,7 +18,7 @@ const bebas = Bebas_Neue({
 const siteTitle = "QuoteChecker — Don't Overpay for Car Repairs";
 const siteDescription =
   "Check a dealer repair quote against Inland Empire and Orange County benchmarks. Drivers pay $0. Local shops bid to beat the price. You pay the shop directly.";
-const siteUrl = process.env.QUOTECHECKER_PUBLIC_URL || "https://quotechecker-production.up.railway.app";
+const siteUrl = publicSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

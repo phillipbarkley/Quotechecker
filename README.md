@@ -27,6 +27,10 @@ Tap **Try a Sample Quote** on `/` or `/submit` to open a local Overcharge Scorec
 
 Drivers without a written quote can open `/estimate`, pick a common repair, vehicle type, year, and IE/OC city or ZIP, and see illustrative dealer vs local independent shop ranges. Those ranges are informational regional benchmarks, not a diagnosis or binding quote.
 
+## Local repair-cost pages
+
+`/cost` is a directory of 128 Inland Empire and Orange County pages such as `/cost/riverside-brake-repair` and `/cost/irvine-alternator-replacement`. Each page reuses the `/estimate` benchmark ranges, lists three quote red flags, and links to `/submit` with the repair and city prefilled. `sitemap.xml` and `robots.txt` use `QUOTECHECKER_PUBLIC_URL`, falling back to `https://quotechecker-production.up.railway.app`.
+
 ## Shop quote alerts
 
 Independent IE/OC shops can opt in on `/shops` with **Get Free Local Quote Alerts**. Signups are stored in SQLite (`shop_alert_signups` / `shop_leads`) through `POST /api/shop-alerts`.

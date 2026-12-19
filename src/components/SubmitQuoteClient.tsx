@@ -125,7 +125,8 @@ export function SubmitQuoteClient() {
 
   useEffect(() => {
     if (estimatePrefillStarted.current) return;
-    if (params.get("from") !== "estimate") return;
+    const from = params.get("from") ?? "";
+    if (from !== "estimate" && from !== "cost") return;
     const repairId = params.get("repair") ?? "";
     const category = categoryById(repairId);
     if (!category) return;
@@ -362,7 +363,7 @@ export function SubmitQuoteClient() {
         </section>
         {fromEstimate ? (
           <p className="trust-disclaimer">
-            Repair, year, vehicle type, and ZIP were filled from Fair Price Lookup. Add the make and model. If you do not have a written quote yet, leave the price blank and local shops can still bid.
+            Repair and city were filled from the local cost page or Fair Price Lookup. Add the make and model. If you do not have a written quote yet, leave the price blank and local shops can still bid.
           </p>
         ) : (
           <button className="btn btn-hero btn-sample" type="button" onClick={startSampleDemo}>
