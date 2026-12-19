@@ -31,6 +31,10 @@ Drivers without a written quote can open `/estimate`, pick a common repair, vehi
 
 `/cost` is a directory of 128 Inland Empire and Orange County pages such as `/cost/riverside-brake-repair` and `/cost/irvine-alternator-replacement`. Each page reuses the `/estimate` benchmark ranges, lists three quote red flags, and links to `/submit` with the repair and city prefilled. `sitemap.xml` and `robots.txt` use `QUOTECHECKER_PUBLIC_URL`, falling back to `https://quotechecker-production.up.railway.app`.
 
+## Share a scorecard
+
+After a quote check, drivers can share a public Overcharge Scorecard at `/share/[id]`. Shared links, PNG watermarks, captions, and preview metadata use `QUOTECHECKER_PUBLIC_URL` (same Railway fallback). A friend can open the scorecard without logging in, then tap **Got a repair quote? Check yours free →** to `/submit` with the referral code. Public scorecards omit the original shop name and contact info.
+
 ## Shop quote alerts
 
 Independent IE/OC shops can opt in on `/shops` with **Get Free Local Quote Alerts**. Signups are stored in SQLite (`shop_alert_signups` / `shop_leads`) through `POST /api/shop-alerts`.

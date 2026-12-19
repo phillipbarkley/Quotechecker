@@ -124,7 +124,7 @@ export default function TermsPage() {
         <h2>7. Governing Law &amp; Contact</h2>
         <p>
           These Terms are governed by the laws of the State of California, without regard to conflict-of-law principles.
-          Questions? Contact us at <a href="mailto:support@quotechecker.app">support@quotechecker.app</a>.
+          Questions? Use your QuoteChecker account settings or the Privacy page on this QuoteChecker site.
         </p>
       </article>
     </AppShell>

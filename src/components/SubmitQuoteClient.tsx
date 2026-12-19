@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Scorecard } from "@/components/Scorecard";
+import { ShareCard } from "@/components/ShareCard";
 import {
   ILLUSTRATIVE_SAMPLE_PLACE,
   ILLUSTRATIVE_SAMPLE_PRICE,
@@ -34,7 +35,7 @@ const blankForm: QuoteInput = {
   source: "manual",
 };
 
-export function SubmitQuoteClient() {
+export function SubmitQuoteClient({ siteUrl }: { siteUrl: string }) {
   const params = useSearchParams();
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
@@ -440,9 +441,11 @@ export function SubmitQuoteClient() {
               </button>
             </div>
           </section>
+          <ShareCard quoteId={quote.id} siteUrl={siteUrl} initialQuote={quote} embedded />
           <Link className="btn btn-hero btn-primary" href={`/quote/${quote.id}`}>
             Open Tracking Page
           </Link>
+          <Scorecard quote={quote} />
         </>
       ) : null}
       {error ? <p className="error">{error}</p> : null}

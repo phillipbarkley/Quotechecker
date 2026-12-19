@@ -36,6 +36,7 @@ test("Sample quote demo stays local and does not persist to the live feed", () =
   assert.match(demo, /Front & Rear Brakes \+ Rotors/);
   assert.match(demo, /1480/);
   assert.match(scorecard, /localPreview/);
+  assert.match(scorecard, /Open public share page/);
   assert.match(feed, /!item\.isSample/);
   assert.doesNotMatch(submit, /\/api\/analyze[\s\S]*illustrative-sample/);
 });
