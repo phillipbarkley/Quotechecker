@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { BottomNav, TopActions } from "@/components/AppNav";
 import { BrandMark, Wordmark } from "@/components/BrandMark";
 import { useLang } from "@/components/LanguageProvider";
+import { MobileCtaBar } from "@/components/MobileCtaBar";
 
 export function Disclaimer() {
   const { tx } = useLang();
@@ -13,6 +14,7 @@ export function Disclaimer() {
 
 const NAV = [
   { href: "/", label: "Home" },
+  { href: "/estimate", label: "Fair Price" },
   { href: "/submit", label: "Submit Quote" },
   { href: "/feed", label: "Live Feed" },
   { href: "/shops", label: "Repair Shops" },
@@ -30,7 +32,7 @@ export function AppShell({
   const { lang, setLang } = useLang();
   const pathname = usePathname();
   return (
-    <div className={`app-shell${wide ? " wide" : ""}`}>
+    <div className={`app-shell${wide ? " wide" : ""}${pathname === "/" ? " has-mobile-cta" : ""}`}>
       <header className="topbar">
         <Link href="/" className="brand">
           <BrandMark />
@@ -56,6 +58,7 @@ export function AppShell({
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
       </footer>
+      {hideNav ? null : <MobileCtaBar />}
       {hideNav ? null : <BottomNav />}
     </div>
   );

@@ -56,6 +56,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const items = [
     { href: "/", label: "Home" },
+    { href: "/estimate", label: "Price" },
     { href: "/submit", label: "Submit" },
     { href: "/feed", label: "Feed" },
     { href: "/shops", label: "Shops" },

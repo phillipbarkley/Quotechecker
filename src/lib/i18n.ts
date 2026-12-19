@@ -15,7 +15,7 @@ const STRINGS = {
     fairRange: "Fair market range",
     overchargedBy: "Overcharged by",
     shareScorecard: "Share 9:16 scorecard",
-    getBids: "Get Vetted Bids to Beat",
+    getBids: "Get Local Bids to Beat",
     zeroFee: "$0 Driver Fee",
     zeroFeeDetail: "Free for Drivers — $0 Platform Fee, $0 Markup",
     priceLock: "Price-Lock Honored",

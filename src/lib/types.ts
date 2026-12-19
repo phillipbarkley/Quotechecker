@@ -327,3 +327,16 @@ export type ShopClaim = {
   status: "pending" | "approved" | "declined";
   createdAt: string;
 };
+
+export type ShopAlertSignup = {
+  id: string;
+  shopName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  city: string;
+  zip: string;
+  specialties: string[];
+  createdAt: string;
+  updatedAt: string;
+};

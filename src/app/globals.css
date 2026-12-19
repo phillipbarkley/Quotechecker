@@ -1057,7 +1057,7 @@ th {
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
   background: #080c12;
@@ -1465,5 +1465,226 @@ th {
   .job-card,
   .feed-card {
     padding: 16px;
+  }
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.choice-grid.two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.choice-btn {
+  min-height: 52px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #0c1118;
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.choice-btn.on {
+  border-color: var(--blue);
+  background: rgba(30, 107, 255, 0.18);
+}
+
+.estimate-form .section-label {
+  margin-top: 4px;
+}
+
+.range-compare {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.range-card {
+  background: #0c1118;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.range-card strong {
+  display: block;
+  font-size: 24px;
+  margin: 6px 0 12px;
+}
+
+.range-card.dealer strong {
+  color: #ffb0aa;
+}
+
+.range-card.indie strong {
+  color: var(--green);
+}
+
+.range-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #1b2432;
+  overflow: hidden;
+}
+
+.range-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--blue);
+}
+
+.range-card.indie .range-bar span {
+  background: var(--green);
+}
+
+.diff-card {
+  background: rgba(34, 211, 138, 0.08);
+  border: 1px solid rgba(34, 211, 138, 0.28);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.diff-card strong {
+  display: block;
+  font-size: 28px;
+  margin: 6px 0;
+}
+
+.home-estimate-card {
+  display: grid;
+  gap: 12px;
+}
+
+.faq-list {
+  display: grid;
+  gap: 10px;
+}
+
+.faq-item {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #0c1118;
+  padding: 4px 14px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.shop-alert-form {
+  margin-top: 16px;
+}
+
+.specialty-fieldset {
+  border: 0;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.specialty-fieldset legend {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.check-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: #0c1118;
+}
+
+.check-pill input {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+}
+
+.mobile-cta-bar {
+  display: none;
+}
+
+.year-help {
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .mobile-cta-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(8, 12, 18, 0.96);
+    border-top: 1px solid var(--line);
+    z-index: 39;
+  }
+
+  .mobile-cta-bar.is-hidden {
+    display: none;
+  }
+
+  .mobile-cta-bar .btn {
+    min-height: 48px;
+    font-size: 14px;
+    padding: 10px 8px;
+    border-radius: 14px;
+  }
+
+  .app-shell.has-mobile-cta {
+    padding-bottom: 248px;
+  }
+
+  .bottom-nav {
+    gap: 4px;
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav a {
+    font-size: 12px;
+    padding: 8px 2px;
+  }
+}
+
+@media (min-width: 768px) {
+  .range-compare {
+    grid-template-columns: 1fr 1fr;
   }
 }

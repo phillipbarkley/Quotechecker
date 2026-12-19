@@ -31,6 +31,7 @@ import type {
   ReferralStats,
   Review,
   ServiceType,
+  ShopAlertSignup,
   ShopClaim,
   ShopType,
   StoredQuote,
@@ -48,7 +49,7 @@ function resolveDataDir(): string {
 
 const DATA_DIR = resolveDataDir();
 const DB_PATH = path.join(DATA_DIR, "quotechecker.db");
-const SCHEMA_VERSION = "6";
+const SCHEMA_VERSION = "7";
 
 type QuoteRow = {
   id: string;
@@ -325,6 +326,30 @@ function ensureAdditiveSchema(database: Database.Database): void {
       note TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'pending',
       created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS shop_alert_signups (
+      id TEXT PRIMARY KEY,
+      shop_name TEXT NOT NULL,
+      contact_name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      phone TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL,
+      zip TEXT NOT NULL,
+      specialties_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS shop_leads (
+      id TEXT PRIMARY KEY,
+      shop_name TEXT NOT NULL,
+      contact_name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      phone TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL,
+      zip TEXT NOT NULL,
+      specialties_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
     );
   `);
 }
@@ -1929,6 +1954,112 @@ export function createShopClaim(input: {
     )
     .run(claim);
   return claim;
+}
+
+function mapShopAlert(row: {
+  id: string;
+  shop_name: string;
+  contact_name: string;
+  email: string;
+  phone: string;
+  city: string;
+  zip: string;
+  specialties_json: string;
+  created_at: string;
+  updated_at: string;
+}): ShopAlertSignup {
+  return {
+    id: row.id,
+    shopName: row.shop_name,
+    contactName: row.contact_name,
+    email: row.email,
+    phone: row.phone,
+    city: row.city,
+    zip: row.zip,
+    specialties: JSON.parse(row.specialties_json) as string[],
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function getShopAlertByEmail(email: string): ShopAlertSignup | null {
+  const row = getDb()
+    .prepare("SELECT * FROM shop_alert_signups WHERE email = ?")
+    .get(email.trim().toLowerCase()) as Parameters<typeof mapShopAlert>[0] | undefined;
+  return row ? mapShopAlert(row) : null;
+}
+
+export function upsertShopAlertSignup(input: {
+  shopName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  city: string;
+  zip: string;
+  specialties: string[];
+}): { signup: ShopAlertSignup; duplicate: boolean } {
+  const email = input.email.trim().toLowerCase();
+  const existing = getShopAlertByEmail(email);
+  const now = nowIso();
+  const signup: ShopAlertSignup = {
+    id: existing?.id ?? newId("lead"),
+    shopName: input.shopName.trim(),
+    contactName: input.contactName.trim(),
+    email,
+    phone: input.phone.trim(),
+    city: input.city.trim(),
+    zip: input.zip,
+    specialties: input.specialties,
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+  };
+
+  const payload = {
+    id: signup.id,
+    shopName: signup.shopName,
+    contactName: signup.contactName,
+    email: signup.email,
+    phone: signup.phone,
+    city: signup.city,
+    zip: signup.zip,
+    specialtiesJson: JSON.stringify(signup.specialties),
+    createdAt: signup.createdAt,
+    updatedAt: signup.updatedAt,
+  };
+
+  getDb()
+    .prepare(
+      `INSERT INTO shop_alert_signups (
+        id, shop_name, contact_name, email, phone, city, zip, specialties_json, created_at, updated_at
+      ) VALUES (@id, @shopName, @contactName, @email, @phone, @city, @zip, @specialtiesJson, @createdAt, @updatedAt)
+      ON CONFLICT(email) DO UPDATE SET
+        shop_name = excluded.shop_name,
+        contact_name = excluded.contact_name,
+        phone = excluded.phone,
+        city = excluded.city,
+        zip = excluded.zip,
+        specialties_json = excluded.specialties_json,
+        updated_at = excluded.updated_at`,
+    )
+    .run(payload);
+
+  getDb()
+    .prepare(
+      `INSERT INTO shop_leads (
+        id, shop_name, contact_name, email, phone, city, zip, specialties_json, created_at, updated_at
+      ) VALUES (@id, @shopName, @contactName, @email, @phone, @city, @zip, @specialtiesJson, @createdAt, @updatedAt)
+      ON CONFLICT(email) DO UPDATE SET
+        shop_name = excluded.shop_name,
+        contact_name = excluded.contact_name,
+        phone = excluded.phone,
+        city = excluded.city,
+        zip = excluded.zip,
+        specialties_json = excluded.specialties_json,
+        updated_at = excluded.updated_at`,
+    )
+    .run(payload);
+
+  return { signup: getShopAlertByEmail(email)!, duplicate: Boolean(existing) };
 }
 
 export const DEMO_ACCOUNTS = {

@@ -23,6 +23,14 @@ export OPENAI_API_KEY=sk-...
 
 Tap **Try a Sample Quote** on `/` or `/submit` to open a local Overcharge Scorecard preview. The illustrative sample is not saved to the live feed.
 
+## Fair price lookup
+
+Drivers without a written quote can open `/estimate`, pick a common repair, vehicle type, year, and IE/OC city or ZIP, and see illustrative dealer vs local independent shop ranges. Those ranges are informational regional benchmarks, not a diagnosis or binding quote.
+
+## Shop quote alerts
+
+Independent IE/OC shops can opt in on `/shops` with **Get Free Local Quote Alerts**. Signups are stored in SQLite (`shop_alert_signups` / `shop_leads`) through `POST /api/shop-alerts`.
+
 ## Demo flow
 
 1. Submit a repair quote on `/submit`. No account required to get a tracking link.
