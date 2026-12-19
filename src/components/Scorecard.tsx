@@ -178,7 +178,7 @@ export function Scorecard({
           </button>
           {localPreview ? null : (
             <Link className="btn btn-ghost" href={`/share/${quote.id}`} style={{ textAlign: "center" }}>
-              {tx("shareScorecard")}
+              Open public share page
             </Link>
           )}
         </div>

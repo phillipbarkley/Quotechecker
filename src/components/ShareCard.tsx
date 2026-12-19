@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { BrandMark, Wordmark } from "@/components/BrandMark";
+import { ShareActions } from "@/components/ShareActions";
 import { money, vehicleLabel } from "@/lib/format";
+import { publicShareUrl, publicSubmitPath } from "@/lib/public-url";
 import {
   aboveFairPct,
   letterGrade,
@@ -13,7 +16,7 @@ import {
 } from "@/lib/scorecard";
 import type { ReferralStats, StoredQuote } from "@/lib/types";
 
-async function drawScorecardPng(quote: StoredQuote, referral: string): Promise<Blob> {
+async function drawScorecardPng(quote: StoredQuote, shareUrl: string): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
@@ -47,32 +50,80 @@ async function drawScorecardPng(quote: StoredQuote, referral: string): Promise<B
   flags.forEach((flag, index) => ctx.fillText(`• ${flag.text}`, 72, 800 + index * 48));
   ctx.fillStyle = "#93a0b4";
   ctx.font = "500 26px sans-serif";
-  ctx.fillText("Checked free on QuoteChecker", 72, 1760);
-  ctx.fillText(`quotechecker.app/?ref=${referral}`, 72, 1810);
+  ctx.fillText("Checked free on QuoteChecker", 72, 1720);
+  ctx.font = "500 22px sans-serif";
+  wrapCanvasText(ctx, shareUrl, 72, 1770, 936, 30);
+  ctx.font = "500 22px sans-serif";
   ctx.fillText("QuoteChecker • Regional price benchmark only • Not an official repair quote", 72, 1860);
   return await new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("PNG failed"))), "image/png");
   });
 }
 
-export function ShareCard({ quoteId }: { quoteId: string }) {
-  const [quote, setQuote] = useState<StoredQuote | null>(null);
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+) {
+  const words = text.split(/(?=[/?=&])/);
+  let line = "";
+  let offset = 0;
+  for (const word of words) {
+    const next = line + word;
+    if (ctx.measureText(next).width > maxWidth && line) {
+      ctx.fillText(line, x, y + offset);
+      line = word;
+      offset += lineHeight;
+    } else {
+      line = next;
+    }
+  }
+  if (line) ctx.fillText(line, x, y + offset);
+}
+
+export function ShareCard({
+  quoteId,
+  siteUrl,
+  incomingRef = "",
+  initialQuote = null,
+  showFriendCta = false,
+  embedded = false,
+}: {
+  quoteId: string;
+  siteUrl: string;
+  incomingRef?: string;
+  initialQuote?: StoredQuote | null;
+  showFriendCta?: boolean;
+  embedded?: boolean;
+}) {
+  const [quote, setQuote] = useState<StoredQuote | null>(initialQuote);
   const [referral, setReferral] = useState<ReferralStats | null>(null);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
 
   useEffect(() => {
+    if (initialQuote) return;
     fetch(`/api/quotes/${quoteId}`)
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json();
         if (data.quote) setQuote(data.quote);
         else setError(data.error || "Scorecard not found");
       })
       .catch(() => setError("Could not load scorecard"));
+  }, [initialQuote, quoteId]);
+
+  useEffect(() => {
+    if (incomingRef) return;
     fetch("/api/referrals")
       .then((res) => res.json())
       .then((data) => setReferral(data.referral ?? null))
       .catch(() => undefined);
+  }, [incomingRef]);
+
+  useEffect(() => {
     const key = `qc_view_${quoteId}`;
     if (!sessionStorage.getItem(key)) {
       sessionStorage.setItem(key, "1");
@@ -84,16 +135,26 @@ export function ShareCard({ quoteId }: { quoteId: string }) {
     }
   }, [quoteId]);
 
+  const code = incomingRef || referral?.code || "QC-FREE";
+  const shareUrl = useMemo(() => publicShareUrl(quoteId, code, siteUrl), [quoteId, code, siteUrl]);
+  const submitHref = publicSubmitPath(incomingRef || code);
+
   if (error) {
     return (
-      <div className="share-stage">
-        <p className="error">{error}</p>
+      <div className={`share-stage${embedded ? " is-embedded" : ""}`}>
+        <section className="card share-missing">
+          <h1>This scorecard link is missing or expired.</h1>
+          <p className="muted">You can still check a repair quote for free.</p>
+          <Link className="btn btn-hero btn-primary" href={submitHref}>
+            Got a repair quote? Check yours free →
+          </Link>
+        </section>
       </div>
     );
   }
   if (!quote) {
     return (
-      <div className="share-stage">
+      <div className={`share-stage${embedded ? " is-embedded" : ""}`}>
         <p className="muted">Loading scorecard…</p>
       </div>
     );
@@ -108,38 +169,45 @@ export function ShareCard({ quoteId }: { quoteId: string }) {
   const fairShare = Math.min(100, Math.max(8, (analysis.fairHigh / Math.max(analysis.quotedTotal, 1)) * 100));
   const flags = shareFlags(analysis);
   const tone = analysis.verdict === "Fair" ? "fair" : analysis.verdict === "Overpriced" ? "warn" : "ripoff";
-  const code = referral?.code ?? "QC-FREE";
-  const shareUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/?ref=${code}`;
   const caption = `A shop quoted ${money(analysis.quotedTotal)} for ${vehicleLabel(quote.year, quote.make, quote.model)} ${repair}. QuoteChecker flagged ${money(analysis.estimatedOvercharge)} over the local fair range. Check yours free: ${shareUrl}`;
 
   async function shareCard() {
     if (!quote) return;
-    const blob = await drawScorecardPng(quote, code);
+    const blob = await drawScorecardPng(quote, shareUrl);
     const file = new File([blob], "quotechecker-scorecard.png", { type: "image/png" });
+    fetch("/api/funnel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "scorecard_shared", quoteId: quote.id }),
+    }).catch(() => undefined);
     try {
-      fetch("/api/funnel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event: "scorecard_shared", quoteId: quote.id }),
-      }).catch(() => undefined);
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], text: caption, title: "QuoteChecker Overcharge Scorecard" });
-      } else {
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "quotechecker-scorecard.png";
-        link.click();
-        await navigator.clipboard.writeText(caption);
-        setToast("Copied share caption and downloaded PNG");
+        await navigator.share({ files: [file], text: caption, title: "Overcharge Scorecard · QuoteChecker", url: shareUrl });
+        setToast("Scorecard ready to share");
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ text: caption, title: "Overcharge Scorecard · QuoteChecker", url: shareUrl });
+        setToast("Scorecard ready to share");
+        return;
       }
     } catch {
+      // Fall through to download + copy when native share is unavailable or cancelled.
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "quotechecker-scorecard.png";
+    link.click();
+    try {
       await navigator.clipboard.writeText(caption);
-      setToast("Copied share caption");
+      setToast("Copied share caption and downloaded PNG");
+    } catch {
+      setToast(`Copied is unavailable. Share this link: ${shareUrl}`);
     }
   }
 
   return (
-    <div className="share-stage">
+    <div className={`share-stage${embedded ? " is-embedded" : ""}`}>
       <article className={`story-card tone-${tone}`}>
         <header className="story-top">
           <div className="story-brand">
@@ -219,10 +287,31 @@ export function ShareCard({ quoteId }: { quoteId: string }) {
           <p className="story-watermark">QuoteChecker • Regional price benchmark only • Not an official repair quote</p>
         </footer>
       </article>
-      <button className="btn btn-primary" type="button" onClick={shareCard} style={{ marginTop: 16 }}>
-        Share scorecard
-      </button>
-      {toast ? <p className="success">{toast}</p> : null}
+      <ShareActions
+        quoteId={quote.id}
+        siteUrl={siteUrl}
+        referralCode={code}
+        caption={caption}
+        onShareScorecard={shareCard}
+      />
+      {toast ? (
+        <p className="success share-toast" role="status">
+          {toast}
+        </p>
+      ) : null}
+      {showFriendCta ? (
+        <section className="card share-friend-cta">
+          <p className="section-label">$0 Driver Fee · Pay the Shop Directly</p>
+          <h2>Got a repair quote? Check yours free →</h2>
+          <p className="muted">
+            Upload or type the quote. QuoteChecker compares it with Inland Empire and Orange County benchmarks. Drivers
+            pay $0 and pay the shop directly.
+          </p>
+          <Link className="btn btn-hero btn-primary" href={submitHref}>
+            Got a repair quote? Check yours free →
+          </Link>
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -92,8 +92,8 @@ export default function PrivacyPage() {
         </p>
         <ul>
           <li>
-            You can delete saved vehicles, quotes, or your entire account at any time from your in-app account settings or
-            by emailing <a href="mailto:privacy@quotechecker.app">privacy@quotechecker.app</a>.
+            You can delete saved vehicles, quotes, or your entire account at any time from your in-app account settings
+            on this QuoteChecker site.
           </li>
         </ul>
 
@@ -105,8 +105,8 @@ export default function PrivacyPage() {
         <p>
           Depending on where you live (including California and other U.S. states with consumer privacy laws), you may have
           the right to request access to, correction of, or deletion of your personal information, and to not be
-          discriminated against for exercising those rights. To submit a request, email{" "}
-          <a href="mailto:privacy@quotechecker.app">privacy@quotechecker.app</a>.
+          discriminated against for exercising those rights. To submit a request, use your QuoteChecker account settings
+          or return to this Privacy page on the QuoteChecker site.
         </p>
 
         <h2>6. Security &amp; Children&apos;s Privacy</h2>
@@ -117,7 +117,8 @@ export default function PrivacyPage() {
 
         <h2>7. Contact Us</h2>
         <p>
-          Questions or privacy requests? Email <a href="mailto:privacy@quotechecker.app">privacy@quotechecker.app</a>.
+          Questions or privacy requests? Use your QuoteChecker account settings or this Privacy page on the QuoteChecker
+          site.
         </p>
       </article>
     </AppShell>

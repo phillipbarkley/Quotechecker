@@ -45,7 +45,7 @@ test("Shop bidding uses one Beat This Quote action and three quick fields", () =
 
 test("Public login and signup pages hide demo credentials", () => {
   const auth = fs.readFileSync(new URL("../src/components/AuthForm.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(auth, /demo1234|Driver demo|Mechanic demo|maya@quotechecker\.app|chris@quotechecker\.app/);
+  assert.doesNotMatch(auth, /demo1234|Driver demo|Mechanic demo|maya@example\.com|chris@example\.com|maya@quotechecker\.app|chris@quotechecker\.app/);
 });
 
 test("Consumer pages hide developer OCR and API key notes", () => {

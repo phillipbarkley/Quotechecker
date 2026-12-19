@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Scorecard } from "@/components/Scorecard";
+import { ShareCard } from "@/components/ShareCard";
 import { money, vehicleLabel } from "@/lib/format";
 import type { JobDetail, StoredQuote } from "@/lib/types";
 
-export function QuoteDetail({ quoteId }: { quoteId: string }) {
+export function QuoteDetail({ quoteId, siteUrl }: { quoteId: string; siteUrl: string }) {
   const [quote, setQuote] = useState<StoredQuote | null>(null);
   const [job, setJob] = useState<JobDetail | null>(null);
   const [error, setError] = useState("");
@@ -98,6 +100,9 @@ export function QuoteDetail({ quoteId }: { quoteId: string }) {
           {copied ? "Link copied" : "Copy tracking link"}
         </button>
       </section>
+
+      <ShareCard quoteId={quote.id} siteUrl={siteUrl} initialQuote={quote} embedded />
+      <Scorecard quote={quote} />
 
       <section className="stack">
         <p className="section-label">Shop bids</p>

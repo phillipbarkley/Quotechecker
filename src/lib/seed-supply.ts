@@ -91,7 +91,7 @@ export function seedSupplyNetwork(database: Database.Database, created: string):
     const founding = index < 20;
     insertUser.run(
       userId,
-      `directory+${shop.id}@quotechecker.app`,
+      `directory+${shop.id}@example.com`,
       lockedPassword,
       "mechanic",
       shop.name,
@@ -184,7 +184,7 @@ export function seedSupplyNetwork(database: Database.Database, created: string):
         quote.userId,
         null,
         ie ? "Luis" : "Maya",
-        ie ? "luis@quotechecker.app" : "maya@quotechecker.app",
+        ie ? "luis@example.com" : "maya@example.com",
         quote.zip,
         "open",
         created,

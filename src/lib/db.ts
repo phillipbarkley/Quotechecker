@@ -49,7 +49,7 @@ function resolveDataDir(): string {
 
 const DATA_DIR = resolveDataDir();
 const DB_PATH = path.join(DATA_DIR, "quotechecker.db");
-const SCHEMA_VERSION = "7";
+const SCHEMA_VERSION = "8";
 
 type QuoteRow = {
   id: string;
@@ -352,6 +352,19 @@ function ensureAdditiveSchema(database: Database.Database): void {
       updated_at TEXT NOT NULL
     );
   `);
+  rewriteLegacySeedEmails(database);
+}
+
+function rewriteLegacySeedEmails(database: Database.Database): void {
+  if (!tableExists(database, "users")) return;
+  database
+    .prepare("UPDATE users SET email = REPLACE(email, '@quotechecker.app', '@example.com') WHERE email LIKE '%@quotechecker.app'")
+    .run();
+  if (tableExists(database, "jobs")) {
+    database
+      .prepare("UPDATE jobs SET contact = REPLACE(contact, '@quotechecker.app', '@example.com') WHERE contact LIKE '%@quotechecker.app'")
+      .run();
+  }
 }
 
 function migrate(database: Database.Database): void {
@@ -583,11 +596,11 @@ function seed(database: Database.Database): void {
     `INSERT INTO users (id, email, password_hash, role, name, city, zip, avatar_initials, created_at, total_saved)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
-  insertUser.run("user_maya", "maya@quotechecker.app", password, "driver", "Maya Chen", "Anaheim", "92801", "MC", created, 640);
-  insertUser.run("user_luis", "luis@quotechecker.app", password, "driver", "Luis Ortega", "Ontario", "91761", "LO", created, 0);
-  insertUser.run("user_chris", "chris@quotechecker.app", password, "mechanic", "Chris Alvarez", "Anaheim", "92801", "CA", created, 0);
-  insertUser.run("user_priya", "priya@quotechecker.app", password, "mechanic", "Priya Shah", "Irvine", "92618", "PS", created, 0);
-  insertUser.run("user_devon", "devon@quotechecker.app", password, "mechanic", "Devon Brooks", "Ontario", "91761", "DB", created, 0);
+  insertUser.run("user_maya", "maya@example.com", password, "driver", "Maya Chen", "Anaheim", "92801", "MC", created, 640);
+  insertUser.run("user_luis", "luis@example.com", password, "driver", "Luis Ortega", "Ontario", "91761", "LO", created, 0);
+  insertUser.run("user_chris", "chris@example.com", password, "mechanic", "Chris Alvarez", "Anaheim", "92801", "CA", created, 0);
+  insertUser.run("user_priya", "priya@example.com", password, "mechanic", "Priya Shah", "Irvine", "92618", "PS", created, 0);
+  insertUser.run("user_devon", "devon@example.com", password, "mechanic", "Devon Brooks", "Ontario", "91761", "DB", created, 0);
 
   database
     .prepare(
@@ -719,7 +732,7 @@ function seed(database: Database.Database): void {
     "user_maya",
     "veh_civic",
     "Maya",
-    "maya@quotechecker.app",
+    "maya@example.com",
     "92801",
     "completed",
     "2026-10-18T16:10:00.000Z",
@@ -2063,6 +2076,6 @@ export function upsertShopAlertSignup(input: {
 }
 
 export const DEMO_ACCOUNTS = {
-  driver: { email: "maya@quotechecker.app", password: "demo1234" },
-  mechanic: { email: "chris@quotechecker.app", password: "demo1234" },
+  driver: { email: "maya@example.com", password: "demo1234" },
+  mechanic: { email: "chris@example.com", password: "demo1234" },
 };

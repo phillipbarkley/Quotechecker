@@ -661,11 +661,65 @@ textarea:focus {
 }
 
 .share-stage {
-  min-height: 100dvh;
   display: grid;
-  place-items: center;
-  padding: 16px;
-  background: #05070a;
+  justify-items: center;
+  gap: 20px;
+  padding: 4px 0 96px;
+}
+
+.share-stage.is-embedded {
+  padding-bottom: 8px;
+}
+
+.share-actions,
+.share-friend-cta,
+.share-missing,
+.scorecard-share-bar {
+  width: min(390px, 100%);
+}
+
+.share-actions {
+  display: grid;
+  gap: 14px;
+}
+
+.share-actions .btn-hero,
+.share-friend-cta .btn-hero,
+.share-missing .btn-hero,
+.scorecard-share-bar .btn-hero {
+  width: 100%;
+  min-height: 72px;
+  font-size: 18px;
+  padding: 16px 18px;
+}
+
+.share-toast {
+  margin: 0;
+  text-align: center;
+}
+
+.share-url-preview {
+  margin: 0;
+  font-size: 13px;
+  word-break: break-all;
+  text-align: center;
+}
+
+.share-friend-cta,
+.share-missing {
+  display: grid;
+  gap: 14px;
+}
+
+.share-friend-cta h2,
+.share-missing h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.scorecard-share-bar {
+  width: 100%;
 }
 
 .story-card {
