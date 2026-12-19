@@ -13,8 +13,10 @@ export async function GET(request: Request) {
   const user = await currentUser();
   if (url.searchParams.get("mine") === "1") {
     if (!user) return Response.json({ error: "Sign in to continue" }, { status: 401 });
+    if (user.role === "mechanic") return Response.json({ error: "Shop accounts browse open jobs on the shop page" }, { status: 403 });
     const { driverDashboard } = await import("@/lib/db");
-    return Response.json({ jobs: driverDashboard(user.id).jobs });
+    const { jobForViewer } = await import("@/lib/privacy");
+    return Response.json({ jobs: driverDashboard(user.id).jobs.map((job) => jobForViewer(job, user)) });
   }
   const { toPublicJob } = await import("@/lib/privacy");
   return Response.json({

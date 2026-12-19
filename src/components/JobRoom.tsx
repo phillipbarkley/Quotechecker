@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { BidCompareList } from "@/components/BidCompareList";
 import { useLang } from "@/components/LanguageProvider";
+import { RecoveryCard } from "@/components/RecoveryCard";
 import { money, vehicleLabel } from "@/lib/format";
 import { bidBadges, rankBids, whyNumberOne, type BidSort } from "@/lib/ranking";
 import type { JobDetail, PublicUser } from "@/lib/types";
@@ -26,7 +28,7 @@ export function JobRoom({ jobId }: { jobId: string }) {
   const [photoNote, setPhotoNote] = useState("");
 
   async function load() {
-    const [jobRes, meRes] = await Promise.all([fetch(`/api/jobs/${jobId}`), fetch("/api/auth/me")]);
+    const [jobRes, meRes] = await Promise.all([fetch(`/api/jobs/${encodeURIComponent(jobId)}`), fetch("/api/auth/me")]);
     const jobData = await jobRes.json();
     const meData = await meRes.json();
     setUser(meData.user ?? null);
@@ -54,6 +56,10 @@ export function JobRoom({ jobId }: { jobId: string }) {
     setBusyId(bidId);
     setError("");
     try {
+      if (!user) {
+        window.location.href = `/login?next=/job/${jobId}`;
+        return;
+      }
       const res = await fetch(`/api/jobs/${jobId}/accept`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -63,7 +69,9 @@ export function JobRoom({ jobId }: { jobId: string }) {
       if (!res.ok) throw new Error(data.error || "Could not accept that bid");
       setJob(data.job);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not accept that bid");
+      const message = err instanceof Error ? err.message : "Could not accept that bid";
+      setError(message);
+      throw err instanceof Error ? err : new Error(message);
     } finally {
       setBusyId("");
     }
@@ -146,7 +154,18 @@ export function JobRoom({ jobId }: { jobId: string }) {
     else setJob(data.job);
   }
 
-  if (error && !job) return <p className="error">{error}</p>;
+  if (error && !job) {
+    return (
+      <RecoveryCard
+        title="This bid room is not available"
+        detail={error}
+        primaryHref="/jobs"
+        primaryLabel="Open My Jobs"
+        secondaryHref="/submit"
+        secondaryLabel="Submit a Quote"
+      />
+    );
+  }
   if (!job) return <div className="skeleton card">Loading bid room…</div>;
 
   const vehicle = vehicleLabel(job.quote.year, job.quote.make, job.quote.model);
@@ -178,7 +197,7 @@ export function JobRoom({ jobId }: { jobId: string }) {
           Original quote · fair range {money(job.quote.analysis.fairLow)}–{money(job.quote.analysis.fairHigh)}
         </p>
         <button className="btn btn-ghost" type="button" onClick={copyBidLink} style={{ marginTop: 12 }}>
-          {copied ? "QuoteChecker bid link copied" : "Copy QuoteChecker mechanic bid link"}
+          {copied ? "Shop bid link copied" : "Copy shop bid link"}
         </button>
       </section>
 
@@ -241,34 +260,28 @@ export function JobRoom({ jobId }: { jobId: string }) {
           ))}
         </div>
         {top && sort === "value" ? <p className="muted">Why #1: {whyNumberOne(top, job.quote.total)}</p> : null}
+        {ranked.length === 0 ? (
+          <section className="card empty-state">
+            <p className="muted">No shop bids yet. Keep this page open — new offers will show up here.</p>
+            <Link className="btn btn-hero btn-primary" href={`/quote/${job.quoteId}`}>
+              Back to Quote
+            </Link>
+          </section>
+        ) : (
+          <BidCompareList job={job} bids={ranked} user={user} acceptHref={`/job/${job.id}`} onAccept={accept} />
+        )}
         {ranked.map((bid) => {
           const thread = job.messages.filter((message) => message.bidId === bid.id || message.bidId === null);
-          const isAccepted = job.acceptedBidId === bid.id;
           return (
-            <article className={`bid-card${isAccepted ? " accepted" : ""}`} key={bid.id}>
+            <article className="card" key={`chat-${bid.id}`}>
+              <p className="section-label">Message {bid.shopName}</p>
               <div className="badge-row">
                 {(badges[bid.id] ?? []).map((label) => (
                   <span className="trust-badge" key={label}>
                     {label}
                   </span>
                 ))}
-                {bid.priceLock ? <span className="trust-badge">{tx("priceLock")}</span> : null}
-                {bid.barVerified ? <span className="trust-badge">{tx("barVerified")}</span> : null}
-                {bid.isSample ? <span className="trust-badge">Sample</span> : null}
               </div>
-              <div className="muted">
-                {bid.mechanicUserId ? <Link href={`/mechanics/${bid.mechanicUserId}`}>{bid.shopName}</Link> : bid.shopName} ·{" "}
-                {bid.serviceType === "mobile" ? "Mobile mechanic" : "Shop"} · {bid.isMobile ? "comes to you" : `${bid.distanceMiles.toFixed(1)} mi`}
-              </div>
-              <div className="bid-price">{money(bid.price)}</div>
-              <div className="saved-badge">{money(Math.max(0, job.quote.total - bid.price))} saved vs. quote</div>
-              <p style={{ margin: "6px 0" }}>
-                Best Value {bid.bestValueScore}/100 · {bid.reviewCount ? `${bid.rating.toFixed(1)}★ (${bid.reviewCount})` : "New shop"} · {bid.availability} · {bid.warranty}
-              </p>
-              <p className="muted">
-                {bid.partsTier} · {bid.laborHours ? `${bid.laborHours} labor hrs · ` : ""}
-                {bid.notes}
-              </p>
               <div className="chat-thread">
                 {thread.map((message) => (
                   <div className="chat-bubble" key={message.id}>
@@ -284,7 +297,7 @@ export function JobRoom({ jobId }: { jobId: string }) {
                     onChange={(event) => setDrafts({ ...drafts, [bid.id]: event.target.value })}
                     placeholder="Ask a question before accepting"
                   />
-                  <button className="btn btn-ghost btn-small" type="button" onClick={() => sendMessage(bid.id)}>
+                  <button className="btn btn-ghost" type="button" onClick={() => sendMessage(bid.id)}>
                     Send
                   </button>
                 </div>
@@ -293,21 +306,6 @@ export function JobRoom({ jobId }: { jobId: string }) {
                   <Link href={`/login?next=/job/${jobId}`}>Log in</Link> to message this shop.
                 </p>
               )}
-              {job.status === "open" ? (
-                <>
-                  <p className="muted" style={{ fontSize: 12 }}>
-                    You pay the shop directly. Final pricing requires an in-person inspection and the shop&apos;s written estimate before work begins.
-                  </p>
-                  <button className="btn btn-primary" type="button" disabled={Boolean(busyId)} onClick={() => accept(bid.id)} style={{ marginTop: 10 }}>
-                    {busyId === bid.id ? "Accepting…" : tx("acceptBid")}
-                  </button>
-                </>
-              ) : isAccepted ? (
-                <p className="success">
-                  Accepted
-                  {bid.phone ? ` · Shop contact: ${bid.phone}` : ""}
-                </p>
-              ) : null}
             </article>
           );
         })}

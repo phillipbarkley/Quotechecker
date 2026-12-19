@@ -12,14 +12,25 @@ export function ClaimClient() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
 
-  useEffect(() => {
+  function loadShops() {
+    setLoading(true);
+    setError("");
     fetch("/api/mechanics")
-      .then((res) => res.json())
-      .then((data) => setShops(data.mechanics ?? []))
-      .catch(() => setError("Could not load shop listings"));
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not load shop listings");
+        setShops(data.mechanics ?? []);
+      })
+      .catch(() => setError("Could not load shop listings. Check your connection and try again."))
+      .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    loadShops();
   }, []);
 
   const matches = useMemo(() => {
@@ -37,6 +48,18 @@ export function ClaimClient() {
     event.preventDefault();
     if (!selected) {
       setError("Choose the shop listing you want to claim.");
+      return;
+    }
+    if (!claimantName.trim()) {
+      setError("Enter your name.");
+      return;
+    }
+    if (!email.includes("@")) {
+      setError("Enter a valid email.");
+      return;
+    }
+    if (phone.replace(/\D/g, "").length < 10) {
+      setError("Enter a 10-digit shop phone.");
       return;
     }
     setBusy(true);
@@ -68,17 +91,17 @@ export function ClaimClient() {
   return (
     <div className="stack">
       <section className="hero">
-        <p className="eyebrow">Shop owners</p>
+        <p className="eyebrow">Existing listings</p>
         <h1>
-          Claim your
+          Find your
           <br />
-          <span>shop.</span>
+          <span>shop listing.</span>
         </h1>
-        <p>Find your listing, or create a new shop profile. IE and OC shops can claim a profile and bid with zero listing or monthly fees during launch.</p>
+        <p>Search the IE/OC directory. After you send a claim, create a shop account so you can finish your profile and bid.</p>
       </section>
 
-      <Link className="btn btn-hero btn-shop" href="/signup?role=mechanic&next=/pro/dashboard">
-        Create Shop Profile
+      <Link className="btn btn-hero btn-shop" href="/signup?role=mechanic&next=/claim">
+        Create Shop Account
       </Link>
 
       <section className="card">
@@ -86,6 +109,23 @@ export function ClaimClient() {
           <span>Find your listed shop</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Shop name or city" />
         </label>
+        {loading ? <p className="muted">Loading shop listings…</p> : null}
+        {error && shops.length === 0 ? (
+          <div className="empty-state">
+            <p className="error">{error}</p>
+            <button className="btn btn-hero btn-primary" type="button" onClick={loadShops}>
+              Try Again
+            </button>
+          </div>
+        ) : null}
+        {!loading && !error && matches.length === 0 ? (
+          <div className="empty-state">
+            <p className="muted">No matching listing. Create a new shop profile instead.</p>
+            <Link className="btn btn-hero btn-primary" href="/signup?role=mechanic&next=/pro/profile">
+              Create Shop Profile
+            </Link>
+          </div>
+        ) : null}
         <div className="stack">
           {matches.map((shop) => (
             <button
@@ -104,10 +144,11 @@ export function ClaimClient() {
       </section>
 
       {done ? (
-        <section className="card">
+        <section className="card empty-state">
           <p className="success">{done}</p>
-          <Link className="btn btn-hero btn-ghost" href="/shops">
-            Browse Open Quotes
+          <p className="muted">Next, create your shop account and complete the profile so you can bid.</p>
+          <Link className="btn btn-hero btn-shop" href="/signup?role=mechanic&next=/claim">
+            Continue Shop Setup
           </Link>
         </section>
       ) : (
@@ -117,7 +158,7 @@ export function ClaimClient() {
               Claiming <strong>{selected.shopName}</strong>
             </p>
           ) : (
-            <p className="muted">Select a listing above.</p>
+            <p className="muted">Select a listing above, then enter your contact details.</p>
           )}
           <label className="field">
             <span>Your name</span>
@@ -129,14 +170,18 @@ export function ClaimClient() {
           </label>
           <label className="field">
             <span>Shop phone</span>
-            <input value={phone} onChange={(event) => setPhone(event.target.value)} required />
+            <input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" required />
           </label>
-          {error ? <p className="error">{error}</p> : null}
+          {error && shops.length > 0 ? <p className="error">{error}</p> : null}
           <button className="btn btn-hero btn-primary" type="submit" disabled={busy}>
             {busy ? "Sending…" : "Submit Claim"}
           </button>
         </form>
       )}
+
+      <Link className="btn btn-ghost" href="/claim">
+        Back to Shop Setup
+      </Link>
     </div>
   );
 }

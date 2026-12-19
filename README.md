@@ -35,6 +35,10 @@ Drivers without a written quote can open `/estimate`, pick a common repair, vehi
 
 After a quote check, drivers can share a public Overcharge Scorecard at `/share/[id]`. Shared links, PNG watermarks, captions, and preview metadata use `QUOTECHECKER_PUBLIC_URL` (same Railway fallback). A friend can open the scorecard without logging in, then tap **Got a repair quote? Check yours free →** to `/submit` with the referral code. Public scorecards omit the original shop name and contact info.
 
+## Shop setup and first bid
+
+Invited IE/OC shops start at `/shops` or `/claim`. Setup is four separate steps: create a shop account, complete the shop profile (name, city/service area, specialties, phone), browse open local jobs, then send a first bid. The bid form uses plain-English fields, a review screen, and a confirmation after sending. Drivers compare bids on `/quote/[id]` and `/job/[id]` with price, savings, shop rating, and a confirm step before accepting. Driver contact stays hidden from shops until a bid is accepted.
+
 ## Shop quote alerts
 
 Independent IE/OC shops can opt in on `/shops` with **Get Free Local Quote Alerts**. Signups are stored in SQLite (`shop_alert_signups` / `shop_leads`) through `POST /api/shop-alerts`.
