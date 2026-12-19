@@ -11,22 +11,14 @@ export function MobileCtaBar() {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    const heroActions = document.querySelector(".simple-home .btn-hero");
-    const footer = document.querySelector(".site-footer");
+
+    let cancelled = false;
     const observers: IntersectionObserver[] = [];
+    let mutation: MutationObserver | null = null;
 
-    if (heroActions) {
-      const heroObserver = new IntersectionObserver(
-        ([entry]) => setHeroVisible(Boolean(entry?.isIntersecting)),
-        { threshold: 0.15 },
-      );
-      heroObserver.observe(heroActions);
-      observers.push(heroObserver);
-    } else {
-      setHeroVisible(false);
-    }
-
-    if (footer) {
+    function watchFooter() {
+      const footer = document.querySelector(".site-footer");
+      if (!footer) return;
       const footerObserver = new IntersectionObserver(
         ([entry]) => setFooterVisible(Boolean(entry?.isIntersecting)),
         { threshold: 0.2 },
@@ -35,7 +27,36 @@ export function MobileCtaBar() {
       observers.push(footerObserver);
     }
 
-    return () => observers.forEach((observer) => observer.disconnect());
+    function watchHero(heroActions: Element) {
+      const heroObserver = new IntersectionObserver(
+        ([entry]) => setHeroVisible(Boolean(entry?.isIntersecting)),
+        { threshold: 0.2 },
+      );
+      heroObserver.observe(heroActions);
+      observers.push(heroObserver);
+    }
+
+    function attach() {
+      if (cancelled) return true;
+      const heroActions = document.querySelector(".simple-home .btn-hero");
+      if (!heroActions) return false;
+      watchHero(heroActions);
+      watchFooter();
+      return true;
+    }
+
+    if (!attach()) {
+      mutation = new MutationObserver(() => {
+        if (attach()) mutation?.disconnect();
+      });
+      mutation.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      cancelled = true;
+      mutation?.disconnect();
+      observers.forEach((observer) => observer.disconnect());
+    };
   }, [pathname]);
 
   if (pathname !== "/") return null;
