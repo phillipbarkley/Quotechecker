@@ -2,145 +2,124 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { money } from "@/lib/format";
-import type { FeedItem, FeedStats, LeaderboardEntry, MechanicLeader } from "@/lib/types";
+import { money, vehicleLabel } from "@/lib/format";
+import type { FeedItem, JobDetail } from "@/lib/types";
 
 export function FeedClient() {
   const [items, setItems] = useState<FeedItem[]>([]);
-  const [stats, setStats] = useState<FeedStats | null>(null);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-  const [mechanics, setMechanics] = useState<MechanicLeader[]>([]);
-  const [repairType, setRepairType] = useState("all");
+  const [jobs, setJobs] = useState<JobDetail[]>([]);
   const [region, setRegion] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams();
-    if (repairType !== "all") params.set("category", repairType);
     if (region !== "all") params.set("region", region);
     params.set("sort", "savings");
     setLoading(true);
-    fetch(`/api/feed?${params.toString()}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setItems(data.items ?? []);
-        setStats(data.stats ?? null);
-        setLeaderboard(data.leaderboard ?? []);
-        setMechanics(data.mechanics ?? []);
+    Promise.all([fetch(`/api/feed?${params.toString()}`), fetch(`/api/jobs?${params.toString()}`)])
+      .then(async ([feedRes, jobsRes]) => {
+        const feed = await feedRes.json();
+        const open = await jobsRes.json();
+        if (!feedRes.ok) throw new Error(feed.error || "Could not load feed");
+        setItems(feed.items ?? []);
+        setJobs(open.jobs ?? []);
+        setError("");
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : "Could not load feed");
+        setItems([]);
+        setJobs([]);
       })
       .finally(() => setLoading(false));
-  }, [repairType, region]);
+  }, [region]);
 
   return (
     <div className="stack">
       <section className="hero">
         <h1>
-          Live overcharge
+          Live quotes
           <br />
-          <span>feed.</span>
+          <span>and savings.</span>
         </h1>
-        <p>Anonymized quotes drivers just checked, plus verified local savings.</p>
+        <p>Open local requests, plus recent before-and-after prices.</p>
       </section>
-      {stats ? (
-        <section className="stat-grid">
-          <div className="stat">
-            <span className="muted">Total overcharges exposed</span>
-            <b>{money(stats.totalOverchargesExposed)}</b>
-          </div>
-          <div className="stat">
-            <span className="muted">Average savings</span>
-            <b>{money(stats.averageSavings)}</b>
-          </div>
-          <div className="stat">
-            <span className="muted">Quotes checked today</span>
-            <b>{stats.quotesCheckedToday}</b>
-          </div>
-        </section>
-      ) : null}
-      <section className="card">
-        <div className="chip-row">
-          {["all", "IE / OC", "brake", "alternator", "Maintenance", "Biggest Ripoffs"].map((item) => (
-            <button
-              key={item}
-              className={`chip${(item === "IE / OC" ? region : repairType) === item || (item === "all" && repairType === "all" && region === "all") ? " on" : ""}`}
-              type="button"
-              onClick={() => {
-                if (item === "all") {
-                  setRepairType("all");
-                  setRegion("all");
-                } else if (item === "IE / OC") {
-                  setRegion("IE / OC");
-                } else {
-                  setRepairType(item);
-                }
-              }}
-            >
-              {item === "all" ? "All" : item}
-            </button>
-          ))}
-        </div>
-      </section>
-      {loading ? <div className="skeleton card">Loading feed…</div> : null}
-      {items.map((item) => (
-        <article className="card" key={item.id}>
-          <p className="section-label">{item.kind === "savings" ? "Verified savings" : "Overcharge caught"}</p>
-          <strong>
-            {item.vehicle} · {item.repairType}
-          </strong>
-          <p className="muted">
-            {item.isSample ? "Sample · " : ""}
-            {item.city} · {item.zipPrefix} · {item.headline}
-          </p>
-          {item.quotedTotal && item.winningBid ? (
-            <p>
-              {money(item.quotedTotal)} → {money(item.winningBid)} · Saved {money(item.amount)} ({item.savedPct}%)
+      <div className="chip-row">
+        {[
+          ["all", "All"],
+          ["Inland Empire", "IE"],
+          ["Orange County", "OC"],
+        ].map(([id, label]) => (
+          <button key={id} className={`chip${region === id ? " on" : ""}`} type="button" onClick={() => setRegion(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {loading ? <div className="skeleton card">Loading…</div> : null}
+      {error ? <p className="error">{error}</p> : null}
+
+      <section className="stack">
+        <p className="section-label">Open requests</p>
+        {!loading && jobs.length === 0 ? (
+          <section className="card empty-state">
+            <p className="muted">No open requests in this area yet.</p>
+          </section>
+        ) : null}
+        {jobs.map((job) => (
+          <article className="card job-card" key={job.id}>
+            <strong>{vehicleLabel(job.quote.year, job.quote.make, job.quote.model)}</strong>
+            <p>{job.quote.items[0]?.description || "Repair"}</p>
+            <p className="muted">
+              ZIP {job.zip} · {job.bids.length} bids · {money(job.quote.total)} to beat
             </p>
-          ) : null}
-          <div className="big-money" style={{ color: item.kind === "savings" ? "var(--green)" : "var(--red)", fontSize: 48 }}>
-            {money(item.amount)}
-          </div>
-          <div className="chip-row">
-            {(item.junkFees ?? []).map((fee) => (
-              <span className="chip" key={fee}>
-                {fee}
-              </span>
-            ))}
-          </div>
-          {item.quoteId ? (
-            <div className="row">
-              <Link className="btn btn-ghost" href={`/share/${item.quoteId}`} style={{ textAlign: "center" }}>
-                Share This Ripoff
-              </Link>
-              <Link className="btn btn-primary" href="/" style={{ textAlign: "center" }}>
-                Check My Quote
-              </Link>
-            </div>
-          ) : null}
-        </article>
-      ))}
-      <section className="card">
-        <p className="section-label">Top 5 biggest savings this week</p>
-        {leaderboard.map((entry) => (
-          <div className="line-item" key={entry.vehicle + entry.city}>
-            <strong>
-              {entry.vehicle} · {entry.city}
-            </strong>
-            <div className="muted">
-              {money(entry.saved)} saved · {entry.savedPct}% cut
-            </div>
-          </div>
+            <Link className="btn btn-ghost" href={`/quote/${job.quote.id}`} style={{ display: "block", textAlign: "center" }}>
+              View Quote
+            </Link>
+          </article>
         ))}
       </section>
-      <section className="card">
-        <p className="section-label">Top-rated local mechanics this week</p>
-        {mechanics.map((mechanic) => (
-          <div className="line-item" key={mechanic.shopName}>
-            <strong>{mechanic.shopName}</strong>
-            <div className="muted">
-              {mechanic.area} · {mechanic.jobsWon} jobs · {money(mechanic.avgSavings)} avg saved · {mechanic.rating || "New"}★
-            </div>
-          </div>
-        ))}
+
+      <section className="stack">
+        <p className="section-label">Recent savings</p>
+        {!loading && !error && items.length === 0 ? (
+          <section className="card empty-state">
+            <p className="muted">No savings posts in this area yet.</p>
+            <Link className="btn btn-hero btn-primary" href="/submit">
+              Submit a Quote
+            </Link>
+          </section>
+        ) : null}
+        {items.map((item) => {
+          const hasBid = Boolean(item.quotedTotal && item.winningBid);
+          return (
+            <article className="card feed-card" key={item.id}>
+              <strong>
+                {item.vehicle} · {item.repairType}
+              </strong>
+              <p className="muted">{item.city}</p>
+              {hasBid ? (
+                <div className="compare-grid">
+                  <div>
+                    <span className="muted">Quoted</span>
+                    <b>{money(item.quotedTotal ?? 0)}</b>
+                  </div>
+                  <div>
+                    <span className="muted">Lower bid</span>
+                    <b>{money(item.winningBid ?? 0)}</b>
+                  </div>
+                </div>
+              ) : (
+                <p>Quoted {money(item.quotedTotal ?? item.amount)}</p>
+              )}
+              <p className="success">{hasBid ? `Saved ${money(item.amount)}` : `Possible savings ${money(item.amount)}`}</p>
+              {item.quoteId ? (
+                <Link className="btn btn-ghost" href={`/quote/${item.quoteId}`} style={{ display: "block", textAlign: "center" }}>
+                  View Quote
+                </Link>
+              ) : null}
+            </article>
+          );
+        })}
       </section>
     </div>
   );

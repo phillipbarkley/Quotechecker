@@ -2,14 +2,17 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { getOrCreateReferral, recordFunnelEvent, saveQuote, trackReferral } from "@/lib/db";
 import { attachDevice, currentDeviceId, currentReferralCode, ensureDeviceId } from "@/lib/device";
-import { jsonError, parseQuoteInput } from "@/lib/validate";
+import { jsonError, readJson } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
+import { parseQuoteInput } from "@/lib/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    rateLimit(request, "analyze", 20);
+    const body = await readJson(request);
     const input = parseQuoteInput(body);
     const user = await currentUser();
     const deviceId = ensureDeviceId(await currentDeviceId());

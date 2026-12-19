@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BottomNav, TopActions } from "@/components/AppNav";
 import { BrandMark, Wordmark } from "@/components/BrandMark";
 import { useLang } from "@/components/LanguageProvider";
@@ -9,6 +10,13 @@ export function Disclaimer() {
   const { tx } = useLang();
   return <p className="disclaimer">{tx("disclaimer")}</p>;
 }
+
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/submit", label: "Submit Quote" },
+  { href: "/feed", label: "Live Feed" },
+  { href: "/shops", label: "Repair Shops" },
+];
 
 export function AppShell({
   children,
@@ -19,25 +27,22 @@ export function AppShell({
   wide?: boolean;
   hideNav?: boolean;
 }) {
-  const { lang, setLang, tx } = useLang();
+  const { lang, setLang } = useLang();
+  const pathname = usePathname();
   return (
     <div className={`app-shell${wide ? " wide" : ""}`}>
       <header className="topbar">
         <Link href="/" className="brand">
           <BrandMark />
-          <div>
-            <Wordmark />
-            <div className="brand-sub">Overcharge scorecard + local reverse bids</div>
-          </div>
+          <Wordmark />
         </Link>
         <div className="top-right">
-          <nav className="desktop-nav">
-            <Link href="/">{tx("scan")}</Link>
-            <Link href="/feed">{tx("feed")}</Link>
-            <Link href="/jobs">{tx("bids")}</Link>
-            <Link href="/garage">{tx("garage")}</Link>
-            <Link href="/mechanics">Mechanics</Link>
-            <Link href="/broker">{tx("brokerOps")}</Link>
+          <nav className="desktop-nav" aria-label="Primary">
+            {NAV.map((item) => (
+              <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>
+                {item.label}
+              </Link>
+            ))}
           </nav>
           <button className="nav-text-btn" type="button" onClick={() => setLang(lang === "en" ? "es" : "en")}>
             {lang === "en" ? "ES" : "EN"}
@@ -45,7 +50,7 @@ export function AppShell({
           <TopActions />
         </div>
       </header>
-      {children}
+      <main className="page-main">{children}</main>
       <Disclaimer />
       <footer className="site-footer">
         <Link href="/terms">Terms</Link>

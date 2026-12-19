@@ -1,16 +1,19 @@
 import { currentUser } from "@/lib/auth";
 import { addBid, getJobDetail, getMechanicProfile } from "@/lib/db";
-import { jsonError, parseBidInput } from "@/lib/validate";
+import { jsonError, readJson } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
+import { parseBidInput } from "@/lib/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    rateLimit(request, "bids", 10);
     const { id } = await context.params;
     if (!getJobDetail(id)) return Response.json({ error: "Job not found" }, { status: 404 });
     const user = await currentUser();
-    const body = (await request.json()) as Record<string, unknown>;
+    const body = await readJson(request);
     const profile = user?.role === "mechanic" ? getMechanicProfile(user.id) : null;
     const input = parseBidInput({
       mechanicName: body.mechanicName || user?.name,
@@ -28,7 +31,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       barArd: body.barArd || profile?.barArd,
     });
     const bid = addBid({ jobId: id, mechanicUserId: user?.role === "mechanic" ? user.id : null, ...input });
-    return Response.json({ bid, job: getJobDetail(id) });
+    return Response.json({ bid, job: getJobDetail(id) }, { status: 201 });
   } catch (error) {
     return jsonError(error);
   }
