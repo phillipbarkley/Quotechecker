@@ -46,6 +46,11 @@ export default function PrivacyPage() {
             scorecards, and bid history so you can access them later.
           </li>
           <li>
+            <strong>Shop Quote-Alert Signups:</strong> If a repair shop opts in on the Repair Shops page, we store the shop
+            name, contact name, email, optional phone, city or ZIP, and selected specialties so we can send nearby driver
+            quote alerts.
+          </li>
+          <li>
             <strong>Basic Technical Data:</strong> Standard log, device, and usage data needed to run, secure, and improve
             the Service.
           </li>

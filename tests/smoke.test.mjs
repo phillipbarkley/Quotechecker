@@ -10,7 +10,7 @@ async function get(path) {
 }
 
 test("smoke pages and APIs", { skip: !BASE }, async () => {
-  for (const path of ["/", "/submit", "/feed", "/shops", "/mechanics", "/claim", "/terms", "/privacy", "/login", "/signup"]) {
+  for (const path of ["/", "/estimate", "/submit", "/feed", "/shops", "/mechanics", "/claim", "/terms", "/privacy", "/login", "/signup"]) {
     const { res, text } = await get(path);
     assert.equal(res.status, 200, `${path} should return 200`);
     assert.match(text, /QuoteChecker/);
@@ -70,4 +70,40 @@ test("smoke pages and APIs", { skip: !BASE }, async () => {
   const bidBody = await bid.json();
   assert.equal(bid.status, 201, bidBody.error || "bid should succeed");
   assert.ok(bidBody.bid?.id);
+
+  const estimate = await get("/estimate");
+  assert.equal(estimate.res.status, 200);
+  assert.match(estimate.text, /Fair price|Fair Price|lookup/i);
+
+  const alertEmail = `alerts-${Date.now()}@example.com`;
+  const alert = await fetch(`${BASE}/api/shop-alerts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      shopName: "Neighborhood Auto Care",
+      contactName: "Alex Rivera",
+      email: alertEmail,
+      phone: "",
+      place: "Anaheim",
+      specialties: ["Brakes", "AC"],
+    }),
+  });
+  const alertBody = await alert.json();
+  assert.equal(alert.status, 201, alertBody.error || "shop alert signup should succeed");
+  assert.equal(alertBody.duplicate, false);
+
+  const duplicate = await fetch(`${BASE}/api/shop-alerts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      shopName: "Neighborhood Auto Care",
+      contactName: "Alex Rivera",
+      email: alertEmail,
+      place: "92801",
+      specialties: ["Brakes"],
+    }),
+  });
+  const duplicateBody = await duplicate.json();
+  assert.equal(duplicate.status, 200, duplicateBody.error || "duplicate shop alert should be safe");
+  assert.equal(duplicateBody.duplicate, true);
 });

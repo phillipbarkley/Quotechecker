@@ -1,6 +1,10 @@
+import { isInlandEmpireZip, isOrangeCountyZip } from "./benchmarks";
 import { clampMoney, isValidZip, looksLikeContact, normalizeZip } from "./format";
 import { HttpError } from "./http";
+import { cityFromPlace, zipFromCityOrZip } from "./simple";
 import type { LineItem, QuoteInput, QuoteSource, ServiceType, ShopType } from "./types";
+
+export const SHOP_ALERT_SPECIALTIES = ["Brakes", "Electrical", "AC", "Engine/Transmission", "Mobile Mechanic"] as const;
 
 const MAX_TEXT = 180;
 const MAX_NOTE = 600;
@@ -153,6 +157,50 @@ export function parseClaimInput(body: unknown): {
   if (!city) throw new HttpError("Enter the shop city");
   if (!isValidZip(zip)) throw new HttpError("Enter a 5-digit ZIP code");
   return { shopUserId, claimantName, email, phone, shopName, city, zip, barArd, note };
+}
+
+function looksLikePhone(value: string): boolean {
+  return value.replace(/\D/g, "").length >= 10;
+}
+
+export function parseShopAlertInput(body: unknown): {
+  shopName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  city: string;
+  zip: string;
+  specialties: string[];
+} {
+  const data = (body ?? {}) as Record<string, unknown>;
+  const shopName = text(data.shopName, 80);
+  const contactName = text(data.contactName, 80);
+  const email = text(data.email, 80).toLowerCase();
+  const phone = text(data.phone, 40);
+  const place = text(data.place ?? data.city ?? data.zip, 80);
+  const zip = zipFromCityOrZip(place) || normalizeZip(String(data.zip ?? ""));
+  const city = text(data.city, 60) || cityFromPlace(place);
+  const specialtiesRaw = Array.isArray(data.specialties) ? data.specialties : [];
+  const specialties = Array.from(
+    new Set(
+      specialtiesRaw
+        .map((item) => text(item, 40))
+        .filter((item) => (SHOP_ALERT_SPECIALTIES as readonly string[]).includes(item)),
+    ),
+  );
+
+  if (!shopName) throw new HttpError("Enter the shop name");
+  if (!contactName) throw new HttpError("Enter a contact name");
+  if (!email.includes("@") || !email.includes(".")) throw new HttpError("Enter a valid email");
+  if (phone && !looksLikePhone(phone)) throw new HttpError("Enter a 10-digit phone number or leave it blank");
+  if (!place) throw new HttpError("Enter an IE or OC city or ZIP");
+  if (!isValidZip(zip)) throw new HttpError("Enter a valid IE or OC city or 5-digit ZIP");
+  if (!isInlandEmpireZip(zip) && !isOrangeCountyZip(zip)) {
+    throw new HttpError("Quote alerts are for Inland Empire and Orange County shops");
+  }
+  if (!city) throw new HttpError("Enter the shop city");
+  if (specialties.length === 0) throw new HttpError("Choose at least one specialty");
+  return { shopName, contactName, email, phone, city, zip, specialties };
 }
 
 export { jsonError } from "./http";

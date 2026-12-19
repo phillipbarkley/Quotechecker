@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { money, vehicleLabel } from "@/lib/format";
+import { ShopAlertForm } from "@/components/ShopAlertForm";
 import { StepGuide } from "@/components/StepGuide";
 import { TrustHighlights } from "@/components/TrustHighlights";
 import type { JobDetail } from "@/lib/types";
@@ -41,6 +42,8 @@ export function ShopsClient() {
       </section>
 
       <TrustHighlights audience="shop" />
+
+      <ShopAlertForm />
 
       <StepGuide
         title="How to Place a Bid — 3 Easy Steps"

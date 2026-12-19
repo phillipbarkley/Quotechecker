@@ -40,7 +40,7 @@ export function MechanicsDirectory() {
   return (
     <div className="stack">
       <section className="hero">
-        <p className="eyebrow">36 vetted IE/OC shops</p>
+        <p className="eyebrow">IE/OC independent shops</p>
         <h1>
           Local
           <br />

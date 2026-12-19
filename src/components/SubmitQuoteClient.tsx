@@ -14,6 +14,7 @@ import {
   formMatchesIllustrativeSample,
 } from "@/lib/demo-quote";
 import { previewSavings } from "@/lib/estimate";
+import { categoryById, estimateFairPrice, tierById } from "@/lib/fair-price";
 import { money } from "@/lib/format";
 import { REPAIR_PRESETS } from "@/lib/regions";
 import { parseVehicleText, vehicleText, zipFromCityOrZip } from "@/lib/simple";
@@ -38,6 +39,7 @@ export function SubmitQuoteClient() {
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const demoStarted = useRef(false);
+  const estimatePrefillStarted = useRef(false);
   const [step, setStep] = useState<Step>(1);
   const [form, setForm] = useState<QuoteInput>(blankForm);
   const [vehicle, setVehicle] = useState("");
@@ -50,6 +52,8 @@ export function SubmitQuoteClient() {
   const [copied, setCopied] = useState(false);
   const [statusUrl, setStatusUrl] = useState("");
   const [demoPreview, setDemoPreview] = useState(false);
+  const [fromEstimate, setFromEstimate] = useState(false);
+  const [vehicleTierLabel, setVehicleTierLabel] = useState("");
   const sampleQuote = useMemo(() => buildIllustrativeSampleQuote(), []);
 
   const payload = useMemo<QuoteInput>(() => {
@@ -119,6 +123,33 @@ export function SubmitQuoteClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
+  useEffect(() => {
+    if (estimatePrefillStarted.current) return;
+    if (params.get("from") !== "estimate") return;
+    const repairId = params.get("repair") ?? "";
+    const category = categoryById(repairId);
+    if (!category) return;
+    estimatePrefillStarted.current = true;
+    const yearValue = params.get("year") ?? "";
+    const tierValue = params.get("tier") ?? "";
+    const zipValue = params.get("zip") ?? "";
+    const placeValue = params.get("place") || zipValue;
+    const tier = tierById(tierValue);
+    setFromEstimate(true);
+    setVehicleTierLabel(tier?.label ?? "");
+    setVehicle(yearValue ? `${yearValue} ` : "");
+    setPlace(placeValue);
+    setForm((current) => ({
+      ...current,
+      year: Number(yearValue) || current.year,
+      zip: zipValue,
+      source: "manual",
+      shopName: "No written quote yet",
+      items: [{ description: category.description, parts: 0, labor: 0, fees: 0 }],
+    }));
+    setStep(2);
+  }, [params]);
+
   function applyPreset(id: string) {
     const preset = REPAIR_PRESETS.find((item) => item.id === id);
     if (!preset) return;
@@ -177,7 +208,7 @@ export function SubmitQuoteClient() {
     }
     const parsed = parseVehicleText(vehicle);
     const zip = zipFromCityOrZip(place);
-    const amount = Number(price);
+    let amount = Number(price);
     if (!parsed) {
       setError("Enter the vehicle like 2018 Honda Civic.");
       return;
@@ -185,6 +216,15 @@ export function SubmitQuoteClient() {
     if (!zip) {
       setError("Enter a city or 5-digit ZIP.");
       return;
+    }
+    if ((!amount || amount <= 0) && fromEstimate) {
+      const lookup = estimateFairPrice({
+        categoryId: params.get("repair") ?? "",
+        tier: params.get("tier") ?? "sedan",
+        year: parsed.year,
+        place,
+      });
+      amount = lookup?.dealerMid ?? 0;
     }
     if (!amount || amount <= 0) {
       setError("Enter the quoted price.");
@@ -196,7 +236,19 @@ export function SubmitQuoteClient() {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, ref: params.get("ref") }),
+        body: JSON.stringify({
+          ...payload,
+          items: [
+            {
+              description: payload.items[0]?.description || "Repair quote",
+              parts: 0,
+              labor: amount,
+              fees: 0,
+            },
+          ],
+          shopName: fromEstimate && !price ? "No written quote yet" : payload.shopName,
+          ref: params.get("ref"),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not check that quote");
@@ -308,19 +360,26 @@ export function SubmitQuoteClient() {
           </h1>
           <p>Next: get your live tracking link so shops can bid.</p>
         </section>
-        <button className="btn btn-hero btn-sample" type="button" onClick={startSampleDemo}>
-          Try a Sample Quote
-        </button>
+        {fromEstimate ? (
+          <p className="trust-disclaimer">
+            Repair, year, vehicle type, and ZIP were filled from Fair Price Lookup. Add the make and model. If you do not have a written quote yet, leave the price blank and local shops can still bid.
+          </p>
+        ) : (
+          <button className="btn btn-hero btn-sample" type="button" onClick={startSampleDemo}>
+            Try a Sample Quote
+          </button>
+        )}
         <section className="card">
           {photoPreview ? <img className="preview-photo" src={photoPreview} alt="Quote preview" /> : null}
           {form.items[0]?.description ? <p className="repair-name">{form.items[0].description}</p> : null}
+          {vehicleTierLabel ? <p className="muted">Vehicle type: {vehicleTierLabel}</p> : null}
           <label className="field">
             <span>Vehicle</span>
             <input value={vehicle} onChange={(event) => setVehicle(event.target.value)} placeholder="2018 Honda Civic" autoComplete="off" />
             <small className="field-help">Year, make, and model, like 2018 Honda Civic.</small>
           </label>
           <label className="field">
-            <span>Quoted price</span>
+            <span>Quoted price{fromEstimate ? " (optional)" : ""}</span>
             <input
               inputMode="decimal"
               value={price}
@@ -328,14 +387,18 @@ export function SubmitQuoteClient() {
               onFocus={(event) => event.currentTarget.select()}
               placeholder="850"
             />
-            <small className="field-help">The total on the dealer or chain-shop estimate.</small>
+            <small className="field-help">
+              {fromEstimate
+                ? "If you already have a written quote, enter the total. If not, leave this blank."
+                : "The total on the dealer or chain-shop estimate."}
+            </small>
           </label>
           <label className="field">
             <span>City or ZIP</span>
             <input value={place} onChange={(event) => setPlace(event.target.value)} placeholder="Anaheim or 92801" />
             <small className="field-help">Used to match nearby Inland Empire and Orange County shops.</small>
           </label>
-          {preview.ready ? <p className="success">Local shops may beat this by about {money(preview.estimatedSavings)}.</p> : null}
+          {preview.ready && price ? <p className="success">Local shops may beat this by about {money(preview.estimatedSavings)}.</p> : null}
           {error ? <p className="error">{error}</p> : null}
           <button className="btn btn-hero btn-primary" type="button" onClick={submitQuote} disabled={busy}>
             {busy ? "Checking…" : "See My Savings"}
@@ -359,9 +422,15 @@ export function SubmitQuoteClient() {
       {quote ? (
         <>
           <section className="card confirm-card">
-            <p className="muted">Quoted price</p>
+            <p className="muted">{fromEstimate && !price ? "Illustrative dealer midpoint" : "Quoted price"}</p>
             <div className="big-money">{money(quote.total)}</div>
-            <p className="success">Estimated savings: {money(quote.analysis.estimatedOvercharge)}</p>
+            {fromEstimate && !price ? (
+              <p className="trust-disclaimer">
+                No written quote was entered, so this tracking page uses an illustrative dealer midpoint. It is not a binding quote.
+              </p>
+            ) : (
+              <p className="success">Estimated savings: {money(quote.analysis.estimatedOvercharge)}</p>
+            )}
             <p className="muted">Save this link to check shop bids anytime.</p>
             <div className="status-link">
               <code>{statusUrl || `/quote/${quote.id}`}</code>

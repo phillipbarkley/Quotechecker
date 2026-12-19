@@ -6,6 +6,7 @@ test("Home stays a short landing page with two primary actions", () => {
   const home = fs.readFileSync(new URL("../src/components/HomeClient.tsx", import.meta.url), "utf8");
   assert.match(home, /Submit a Repair Quote/);
   assert.match(home, /For Repair Shops/);
+  assert.match(home, /Fair Price Lookup/);
   assert.match(home, /Try a Sample Quote/);
   assert.match(home, /\/submit\?demo=1/);
   assert.match(home, /How It Works — Step by Step/);
