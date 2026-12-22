@@ -18,10 +18,12 @@ export async function POST(request: Request) {
           id: result.signup.id,
           shopName: result.signup.shopName,
           email: result.signup.email,
+          emailAlerts: result.signup.emailAlerts,
+          smsAlerts: result.signup.smsAlerts,
         },
         duplicate: result.duplicate,
         message: result.duplicate
-          ? "You’re already on the list. We updated this shop’s alert details."
+          ? "You’re already on the list. We updated this shop’s alert preferences."
           : "You’re signed up for free local quote alerts.",
       },
       { status: result.duplicate ? 200 : 201 },

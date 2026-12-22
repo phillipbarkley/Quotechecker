@@ -2,7 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { money, vehicleLabel } from "@/lib/format";
-import type { Bid, FunnelStats, JobDetail, MechanicPublic, PublicUser, StoredQuote } from "@/lib/types";
+import type {
+  Bid,
+  FunnelStats,
+  JobDetail,
+  MechanicPublic,
+  NotificationDeliverySummary,
+  NotificationProviderStatus,
+  PublicUser,
+  StoredQuote,
+} from "@/lib/types";
 
 type AdminData = {
   quotes: StoredQuote[];
@@ -11,6 +20,10 @@ type AdminData = {
   users: PublicUser[];
   mechanics: MechanicPublic[];
   funnel: FunnelStats;
+  notifications?: {
+    providers: NotificationProviderStatus;
+    deliveries: NotificationDeliverySummary;
+  };
   stats: {
     userCount: number;
     mechanicCount: number;
@@ -238,7 +251,89 @@ export function AdminDashboard() {
         </div>
       </section>
 
-      <section className="card">
+      {data.notifications ? (
+        <section className="card">
+          <p className="section-label">Alert engine &amp; delivery status</p>
+          <div className="provider-grid">
+            <div className="provider-box">
+              <div>
+                <strong>Email (Resend)</strong>
+                <div className="muted">From: {data.notifications.providers.email.fromEmail}</div>
+              </div>
+              <span
+                className={`status-pill ${
+                  data.notifications.providers.email.configured ? "status-ready" : "status-pending"
+                }`}
+              >
+                {data.notifications.providers.email.configured ? "Ready" : "Not Configured"}
+              </span>
+            </div>
+            <div className="provider-box">
+              <div>
+                <strong>SMS (Twilio)</strong>
+                <div className="muted">Instant text alerts for shops &amp; drivers</div>
+              </div>
+              <span
+                className={`status-pill ${
+                  data.notifications.providers.sms.configured ? "status-ready" : "status-pending"
+                }`}
+              >
+                {data.notifications.providers.sms.configured ? "Ready" : "Not Configured"}
+              </span>
+            </div>
+          </div>
+
+          <div className="stat-grid" style={{ marginTop: 12 }}>
+            <div className="stat">
+              <span className="muted">Total logged</span>
+              <b>{data.notifications.deliveries.total}</b>
+            </div>
+            <div className="stat">
+              <span className="muted">Sent</span>
+              <b>{data.notifications.deliveries.sent}</b>
+            </div>
+            <div className="stat">
+              <span className="muted">Skipped (no key)</span>
+              <b>{data.notifications.deliveries.skippedNoProvider}</b>
+            </div>
+            <div className="stat">
+              <span className="muted">Failed</span>
+              <b>{data.notifications.deliveries.failed}</b>
+            </div>
+          </div>
+
+          {data.notifications.deliveries.recent.length > 0 ? (
+            <div className="table-wrap" style={{ marginTop: 12 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Channel</th>
+                    <th>Recipient</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.notifications.deliveries.recent.slice(0, 12).map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.eventKind}</td>
+                      <td>{item.channel}</td>
+                      <td>{item.recipientType}</td>
+                      <td>{item.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="muted" style={{ marginTop: 12 }}>
+              No alert deliveries recorded yet.
+            </p>
+          )}
+        </section>
+      ) : null}
+
+            <section className="card">
         <p className="section-label">Submitted quotes</p>
         <div className="table-wrap">
           <table>

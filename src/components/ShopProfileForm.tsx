@@ -138,6 +138,37 @@ export function ShopProfileForm({ nextHref = "/shops" }: { nextHref?: string }) 
         <input value={profile.phone} onChange={(event) => setProfile({ ...profile, phone: event.target.value })} inputMode="tel" />
         <small className="field-help">Shared with a driver only after they accept your bid.</small>
       </label>
+      <fieldset className="specialty-fieldset">
+        <legend>Local quote alerts</legend>
+        <label className="field">
+          <span>Mobile phone for SMS alerts (optional)</span>
+          <input
+            value={profile.alertPhone ?? ""}
+            onChange={(event) => setProfile({ ...profile, alertPhone: event.target.value })}
+            inputMode="tel"
+            placeholder="Uses shop phone if left blank"
+          />
+          <small className="field-help">Where we text you when a nearby driver posts a quote or accepts your bid.</small>
+        </label>
+        <div className="toggle-stack">
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={profile.emailAlerts !== false}
+              onChange={(event) => setProfile({ ...profile, emailAlerts: event.target.checked })}
+            />
+            <span>Email alerts for nearby driver quotes &amp; accepted bids</span>
+          </label>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={Boolean(profile.smsAlerts)}
+              onChange={(event) => setProfile({ ...profile, smsAlerts: event.target.checked })}
+            />
+            <span>SMS text alerts for nearby driver quotes &amp; accepted bids</span>
+          </label>
+        </div>
+      </fieldset>
       <label className="field">
         <span>Warranty</span>
         <input value={profile.warranty} onChange={(event) => setProfile({ ...profile, warranty: event.target.value })} />

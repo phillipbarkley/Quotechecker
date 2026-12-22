@@ -22,6 +22,10 @@ import type {
   MechanicProfile,
   MechanicPublic,
   Message,
+  NotificationDelivery,
+  NotificationDeliverySummary,
+  NotificationItem,
+  NotificationKind,
   ProBadge,
   PublicUser,
   QuoteAnalysis,
@@ -49,7 +53,7 @@ function resolveDataDir(): string {
 
 const DATA_DIR = resolveDataDir();
 const DB_PATH = path.join(DATA_DIR, "quotechecker.db");
-const SCHEMA_VERSION = "8";
+const SCHEMA_VERSION = "9";
 
 type QuoteRow = {
   id: string;
@@ -268,6 +272,11 @@ function mapProfile(row: {
   bar_verified?: number;
   ase_certified?: number;
   plan_id?: string;
+  alert_phone?: string;
+  email_alerts?: number;
+  sms_alerts?: number;
+  unsubscribe_token?: string;
+  unsubscribed_at?: string | null;
 }): MechanicProfile {
   return {
     userId: row.user_id,
@@ -286,11 +295,16 @@ function mapProfile(row: {
     reviewCount: row.review_count,
     completedJobs: row.completed_jobs,
     avgSavings: row.avg_savings,
-    barArd: (row as { bar_ard?: string }).bar_ard ?? "",
-    barVerified: Boolean((row as { bar_verified?: number }).bar_verified),
-    aseCertified: Boolean((row as { ase_certified?: number }).ase_certified),
-    planId: (row as { plan_id?: string }).plan_id ?? "founding_beta",
+    barArd: row.bar_ard ?? "",
+    barVerified: Boolean(row.bar_verified),
+    aseCertified: Boolean(row.ase_certified),
+    planId: row.plan_id ?? "founding_beta",
     creditBalance: 0,
+    alertPhone: row.alert_phone ?? "",
+    emailAlerts: row.email_alerts === undefined ? true : Boolean(row.email_alerts),
+    smsAlerts: Boolean(row.sms_alerts),
+    unsubscribeToken: row.unsubscribe_token ?? "",
+    unsubscribedAt: row.unsubscribed_at ?? null,
   };
 }
 
@@ -351,8 +365,91 @@ function ensureAdditiveSchema(database: Database.Database): void {
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS notifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      href TEXT NOT NULL DEFAULT '',
+      job_id TEXT NOT NULL DEFAULT '',
+      bid_id TEXT NOT NULL DEFAULT '',
+      read_at TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications (user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications (user_id, read_at);
+    CREATE TABLE IF NOT EXISTS notification_deliveries (
+      id TEXT PRIMARY KEY,
+      event_kind TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      recipient_type TEXT NOT NULL,
+      recipient_id TEXT NOT NULL DEFAULT '',
+      destination TEXT NOT NULL DEFAULT '',
+      job_id TEXT NOT NULL DEFAULT '',
+      bid_id TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL,
+      provider TEXT NOT NULL DEFAULT '',
+      provider_message_id TEXT NOT NULL DEFAULT '',
+      error TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_notification_deliveries_created ON notification_deliveries (created_at DESC);
   `);
+
+  addColumnIfMissing(database, "shop_alert_signups", "email_alerts", "INTEGER NOT NULL DEFAULT 1");
+  addColumnIfMissing(database, "shop_alert_signups", "sms_alerts", "INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing(database, "shop_alert_signups", "unsubscribe_token", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(database, "shop_alert_signups", "unsubscribed_at", "TEXT");
+
+  addColumnIfMissing(database, "shop_leads", "email_alerts", "INTEGER NOT NULL DEFAULT 1");
+  addColumnIfMissing(database, "shop_leads", "sms_alerts", "INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing(database, "shop_leads", "unsubscribe_token", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(database, "shop_leads", "unsubscribed_at", "TEXT");
+
+  if (tableExists(database, "mechanic_profiles")) {
+    addColumnIfMissing(database, "mechanic_profiles", "alert_phone", "TEXT NOT NULL DEFAULT ''");
+    addColumnIfMissing(database, "mechanic_profiles", "email_alerts", "INTEGER NOT NULL DEFAULT 1");
+    addColumnIfMissing(database, "mechanic_profiles", "sms_alerts", "INTEGER NOT NULL DEFAULT 0");
+    addColumnIfMissing(database, "mechanic_profiles", "unsubscribe_token", "TEXT NOT NULL DEFAULT ''");
+    addColumnIfMissing(database, "mechanic_profiles", "unsubscribed_at", "TEXT");
+  }
+
+  backfillUnsubscribeTokens(database);
   rewriteLegacySeedEmails(database);
+}
+
+function columnExists(database: Database.Database, table: string, column: string): boolean {
+  const rows = database.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  return rows.some((row) => row.name === column);
+}
+
+function addColumnIfMissing(database: Database.Database, table: string, column: string, definition: string): void {
+  if (!tableExists(database, table)) return;
+  if (columnExists(database, table, column)) return;
+  database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
+function newUnsubscribeToken(): string {
+  return `unsub_${crypto.randomUUID().replace(/-/g, "")}`;
+}
+
+function backfillUnsubscribeTokens(database: Database.Database): void {
+  const tables: Array<{ table: string; idCol: string }> = [
+    { table: "shop_alert_signups", idCol: "id" },
+    { table: "shop_leads", idCol: "id" },
+    { table: "mechanic_profiles", idCol: "user_id" },
+  ];
+  for (const { table, idCol } of tables) {
+    if (!tableExists(database, table)) continue;
+    const rows = database
+      .prepare(`SELECT ${idCol} AS id FROM ${table} WHERE unsubscribe_token IS NULL OR unsubscribe_token = ''`)
+      .all() as Array<{ id: string }>;
+    const update = database.prepare(`UPDATE ${table} SET unsubscribe_token = ? WHERE ${idCol} = ?`);
+    for (const row of rows) {
+      update.run(newUnsubscribeToken(), row.id);
+    }
+  }
 }
 
 function rewriteLegacySeedEmails(database: Database.Database): void {
@@ -814,10 +911,11 @@ export function createUser(input: {
       .prepare(
         `INSERT INTO mechanic_profiles (
           user_id, shop_name, badge, city, zip, service_radius, specialties_json, hourly_rate, warranty, bio, phone, website,
-          rating_avg, review_count, completed_jobs, avg_savings, bar_ard, bar_verified, ase_certified
-        ) VALUES (?, ?, 'indie', ?, ?, 15, '[]', 140, '12 months / 12k miles', '', '', '', 0, 0, 0, 0, '', 0, 0)`,
+          rating_avg, review_count, completed_jobs, avg_savings, bar_ard, bar_verified, ase_certified,
+          alert_phone, email_alerts, sms_alerts, unsubscribe_token
+        ) VALUES (?, ?, 'indie', ?, ?, 15, '[]', 140, '12 months / 12k miles', '', '', '', 0, 0, 0, 0, '', 0, 0, '', 1, 0, ?)`,
       )
-      .run(user.id, `${user.name} Auto`, user.city, user.zip);
+      .run(user.id, `${user.name} Auto`, user.city, user.zip, newUnsubscribeToken());
     grantFoundingBeta(user.id);
   }
   return user;
@@ -968,10 +1066,15 @@ export function updateMechanicProfile(userId: string, patch: Partial<MechanicPro
     userId,
     specialties: definedPatch.specialties ?? current.specialties,
   };
+  const emailAlerts = next.emailAlerts === undefined ? true : Boolean(next.emailAlerts);
+  const smsAlerts = Boolean(next.smsAlerts);
+  const unsubscribedAt = emailAlerts || smsAlerts ? null : next.unsubscribedAt ?? null;
+  const unsubscribeToken = next.unsubscribeToken || newUnsubscribeToken();
   getDb()
     .prepare(
       `UPDATE mechanic_profiles SET shop_name = ?, badge = ?, city = ?, zip = ?, service_radius = ?, specialties_json = ?,
-       hourly_rate = ?, warranty = ?, bio = ?, phone = ?, website = ?, bar_ard = ?, bar_verified = ?, ase_certified = ? WHERE user_id = ?`,
+       hourly_rate = ?, warranty = ?, bio = ?, phone = ?, website = ?, bar_ard = ?, bar_verified = ?, ase_certified = ?,
+       alert_phone = ?, email_alerts = ?, sms_alerts = ?, unsubscribe_token = ?, unsubscribed_at = ? WHERE user_id = ?`,
     )
     .run(
       next.shopName,
@@ -988,6 +1091,11 @@ export function updateMechanicProfile(userId: string, patch: Partial<MechanicPro
       next.barArd,
       next.barVerified ? 1 : 0,
       next.aseCertified ? 1 : 0,
+      (next.alertPhone ?? "").trim(),
+      emailAlerts ? 1 : 0,
+      smsAlerts ? 1 : 0,
+      unsubscribeToken,
+      unsubscribedAt,
       userId,
     );
   return getMechanicProfile(userId)!;
@@ -1979,6 +2087,10 @@ function mapShopAlert(row: {
   city: string;
   zip: string;
   specialties_json: string;
+  email_alerts?: number;
+  sms_alerts?: number;
+  unsubscribe_token?: string;
+  unsubscribed_at?: string | null;
   created_at: string;
   updated_at: string;
 }): ShopAlertSignup {
@@ -1991,6 +2103,10 @@ function mapShopAlert(row: {
     city: row.city,
     zip: row.zip,
     specialties: JSON.parse(row.specialties_json) as string[],
+    emailAlerts: row.email_alerts === undefined ? true : Boolean(row.email_alerts),
+    smsAlerts: Boolean(row.sms_alerts),
+    unsubscribeToken: row.unsubscribe_token ?? "",
+    unsubscribedAt: row.unsubscribed_at ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -2011,10 +2127,15 @@ export function upsertShopAlertSignup(input: {
   city: string;
   zip: string;
   specialties: string[];
+  emailAlerts?: boolean;
+  smsAlerts?: boolean;
 }): { signup: ShopAlertSignup; duplicate: boolean } {
   const email = input.email.trim().toLowerCase();
   const existing = getShopAlertByEmail(email);
   const now = nowIso();
+  const emailAlerts = input.emailAlerts === undefined ? true : Boolean(input.emailAlerts);
+  const smsAlerts = Boolean(input.smsAlerts);
+  const unsubscribeToken = existing?.unsubscribeToken || newUnsubscribeToken();
   const signup: ShopAlertSignup = {
     id: existing?.id ?? newId("lead"),
     shopName: input.shopName.trim(),
@@ -2024,6 +2145,10 @@ export function upsertShopAlertSignup(input: {
     city: input.city.trim(),
     zip: input.zip,
     specialties: input.specialties,
+    emailAlerts,
+    smsAlerts,
+    unsubscribeToken,
+    unsubscribedAt: null,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };
@@ -2037,6 +2162,9 @@ export function upsertShopAlertSignup(input: {
     city: signup.city,
     zip: signup.zip,
     specialtiesJson: JSON.stringify(signup.specialties),
+    emailAlerts: emailAlerts ? 1 : 0,
+    smsAlerts: smsAlerts ? 1 : 0,
+    unsubscribeToken,
     createdAt: signup.createdAt,
     updatedAt: signup.updatedAt,
   };
@@ -2044,8 +2172,10 @@ export function upsertShopAlertSignup(input: {
   getDb()
     .prepare(
       `INSERT INTO shop_alert_signups (
-        id, shop_name, contact_name, email, phone, city, zip, specialties_json, created_at, updated_at
-      ) VALUES (@id, @shopName, @contactName, @email, @phone, @city, @zip, @specialtiesJson, @createdAt, @updatedAt)
+        id, shop_name, contact_name, email, phone, city, zip, specialties_json,
+        email_alerts, sms_alerts, unsubscribe_token, unsubscribed_at, created_at, updated_at
+      ) VALUES (@id, @shopName, @contactName, @email, @phone, @city, @zip, @specialtiesJson,
+        @emailAlerts, @smsAlerts, @unsubscribeToken, NULL, @createdAt, @updatedAt)
       ON CONFLICT(email) DO UPDATE SET
         shop_name = excluded.shop_name,
         contact_name = excluded.contact_name,
@@ -2053,6 +2183,10 @@ export function upsertShopAlertSignup(input: {
         city = excluded.city,
         zip = excluded.zip,
         specialties_json = excluded.specialties_json,
+        email_alerts = excluded.email_alerts,
+        sms_alerts = excluded.sms_alerts,
+        unsubscribe_token = CASE WHEN shop_alert_signups.unsubscribe_token = '' THEN excluded.unsubscribe_token ELSE shop_alert_signups.unsubscribe_token END,
+        unsubscribed_at = NULL,
         updated_at = excluded.updated_at`,
     )
     .run(payload);
@@ -2060,8 +2194,10 @@ export function upsertShopAlertSignup(input: {
   getDb()
     .prepare(
       `INSERT INTO shop_leads (
-        id, shop_name, contact_name, email, phone, city, zip, specialties_json, created_at, updated_at
-      ) VALUES (@id, @shopName, @contactName, @email, @phone, @city, @zip, @specialtiesJson, @createdAt, @updatedAt)
+        id, shop_name, contact_name, email, phone, city, zip, specialties_json,
+        email_alerts, sms_alerts, unsubscribe_token, unsubscribed_at, created_at, updated_at
+      ) VALUES (@id, @shopName, @contactName, @email, @phone, @city, @zip, @specialtiesJson,
+        @emailAlerts, @smsAlerts, @unsubscribeToken, NULL, @createdAt, @updatedAt)
       ON CONFLICT(email) DO UPDATE SET
         shop_name = excluded.shop_name,
         contact_name = excluded.contact_name,
@@ -2069,11 +2205,324 @@ export function upsertShopAlertSignup(input: {
         city = excluded.city,
         zip = excluded.zip,
         specialties_json = excluded.specialties_json,
+        email_alerts = excluded.email_alerts,
+        sms_alerts = excluded.sms_alerts,
+        unsubscribe_token = CASE WHEN shop_leads.unsubscribe_token = '' THEN excluded.unsubscribe_token ELSE shop_leads.unsubscribe_token END,
+        unsubscribed_at = NULL,
         updated_at = excluded.updated_at`,
     )
     .run(payload);
 
   return { signup: getShopAlertByEmail(email)!, duplicate: Boolean(existing) };
+}
+
+type NotificationRow = {
+  id: string;
+  user_id: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  href: string;
+  job_id: string;
+  bid_id: string;
+  read_at: string | null;
+  created_at: string;
+};
+
+function mapNotification(row: NotificationRow): NotificationItem {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    kind: row.kind,
+    title: row.title,
+    body: row.body,
+    href: row.href,
+    jobId: row.job_id,
+    bidId: row.bid_id,
+    readAt: row.read_at,
+    createdAt: row.created_at,
+  };
+}
+
+export function createNotification(input: {
+  userId: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  href: string;
+  jobId?: string;
+  bidId?: string;
+}): NotificationItem {
+  const item: NotificationItem = {
+    id: newId("notif"),
+    userId: input.userId,
+    kind: input.kind,
+    title: input.title,
+    body: input.body,
+    href: input.href,
+    jobId: input.jobId ?? "",
+    bidId: input.bidId ?? "",
+    readAt: null,
+    createdAt: nowIso(),
+  };
+  getDb()
+    .prepare(
+      `INSERT INTO notifications (id, user_id, kind, title, body, href, job_id, bid_id, read_at, created_at)
+       VALUES (@id, @userId, @kind, @title, @body, @href, @jobId, @bidId, @readAt, @createdAt)`,
+    )
+    .run(item);
+  return item;
+}
+
+export function listNotificationsForUser(userId: string, limit = 40): NotificationItem[] {
+  const rows = getDb()
+    .prepare("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ?")
+    .all(userId, Math.max(1, Math.min(limit, 100))) as NotificationRow[];
+  return rows.map(mapNotification);
+}
+
+export function unreadNotificationCount(userId: string): number {
+  const row = getDb()
+    .prepare("SELECT COUNT(*) AS count FROM notifications WHERE user_id = ? AND read_at IS NULL")
+    .get(userId) as { count: number };
+  return row.count;
+}
+
+export function markNotificationRead(userId: string, id: string): boolean {
+  const result = getDb()
+    .prepare("UPDATE notifications SET read_at = COALESCE(read_at, ?) WHERE id = ? AND user_id = ?")
+    .run(nowIso(), id, userId);
+  return result.changes > 0;
+}
+
+export function markAllNotificationsRead(userId: string): number {
+  const result = getDb()
+    .prepare("UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL")
+    .run(nowIso(), userId);
+  return result.changes;
+}
+
+type NotificationDeliveryRow = {
+  id: string;
+  event_kind: NotificationKind;
+  channel: NotificationDelivery["channel"];
+  recipient_type: NotificationDelivery["recipientType"];
+  recipient_id: string;
+  destination: string;
+  job_id: string;
+  bid_id: string;
+  status: NotificationDelivery["status"];
+  provider: string;
+  provider_message_id: string;
+  error: string;
+  created_at: string;
+};
+
+function mapNotificationDelivery(row: NotificationDeliveryRow): NotificationDelivery {
+  return {
+    id: row.id,
+    eventKind: row.event_kind,
+    channel: row.channel,
+    recipientType: row.recipient_type,
+    recipientId: row.recipient_id,
+    destination: row.destination,
+    jobId: row.job_id,
+    bidId: row.bid_id,
+    status: row.status,
+    provider: row.provider,
+    providerMessageId: row.provider_message_id,
+    error: row.error,
+    createdAt: row.created_at,
+  };
+}
+
+export function recordNotificationDelivery(
+  input: Omit<NotificationDelivery, "id" | "createdAt">,
+): NotificationDelivery {
+  const entry: NotificationDelivery = {
+    id: newId("ndel"),
+    ...input,
+    createdAt: nowIso(),
+  };
+  getDb()
+    .prepare(
+      `INSERT INTO notification_deliveries (
+        id, event_kind, channel, recipient_type, recipient_id, destination,
+        job_id, bid_id, status, provider, provider_message_id, error, created_at
+      ) VALUES (
+        @id, @eventKind, @channel, @recipientType, @recipientId, @destination,
+        @jobId, @bidId, @status, @provider, @providerMessageId, @error, @createdAt
+      )`,
+    )
+    .run(entry);
+  return entry;
+}
+
+export function notificationDeliverySummary(limit = 20): NotificationDeliverySummary {
+  const statusRows = getDb()
+    .prepare("SELECT status, COUNT(*) AS count FROM notification_deliveries GROUP BY status")
+    .all() as Array<{ status: string; count: number }>;
+  const channelRows = getDb()
+    .prepare("SELECT channel, COUNT(*) AS count FROM notification_deliveries GROUP BY channel")
+    .all() as Array<{ channel: string; count: number }>;
+  const recentRows = getDb()
+    .prepare("SELECT * FROM notification_deliveries ORDER BY created_at DESC LIMIT ?")
+    .all(Math.max(1, Math.min(limit, 100))) as NotificationDeliveryRow[];
+
+  const countStatus = (status: string) => statusRows.find((r) => r.status === status)?.count ?? 0;
+  const countChannel = (channel: string) => channelRows.find((r) => r.channel === channel)?.count ?? 0;
+  const sent = countStatus("sent");
+  const skippedNoProvider = countStatus("skipped_no_provider");
+  const failed = countStatus("failed");
+
+  return {
+    total: sent + skippedNoProvider + failed,
+    sent,
+    skippedNoProvider,
+    failed,
+    byChannel: {
+      in_app: countChannel("in_app"),
+      email: countChannel("email"),
+      sms: countChannel("sms"),
+    },
+    recent: recentRows.map(mapNotificationDelivery),
+  };
+}
+
+export function zipsMatchLocally(jobZip: string, shopZip: string): boolean {
+  const a = jobZip.replace(/\D/g, "").slice(0, 5);
+  const b = shopZip.replace(/\D/g, "").slice(0, 5);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.slice(0, 3) === b.slice(0, 3)) return true;
+  const jobRegion = marketRegionForZip(a);
+  return regionMatches(b, jobRegion);
+}
+
+export type MatchedShopAccount = {
+  userId: string;
+  email: string;
+  name: string;
+  shopName: string;
+  city: string;
+  zip: string;
+  phone: string;
+  alertPhone: string;
+  emailAlerts: boolean;
+  smsAlerts: boolean;
+  unsubscribeToken: string;
+};
+
+export function listMatchingLocalShopsForJob(jobZip: string): {
+  shopAccounts: MatchedShopAccount[];
+  alertLeads: ShopAlertSignup[];
+} {
+  const shopRows = getDb()
+    .prepare(
+      `SELECT
+        u.id AS user_id, u.email, u.name,
+        m.shop_name, m.city, m.zip, m.phone, m.alert_phone,
+        m.email_alerts, m.sms_alerts, m.unsubscribe_token, m.unsubscribed_at
+       FROM mechanic_profiles m
+       JOIN users u ON u.id = m.user_id
+       WHERE u.role = 'mechanic' AND m.unsubscribed_at IS NULL`,
+    )
+    .all() as Array<{
+    user_id: string;
+    email: string;
+    name: string;
+    shop_name: string;
+    city: string;
+    zip: string;
+    phone: string;
+    alert_phone: string;
+    email_alerts: number;
+    sms_alerts: number;
+    unsubscribe_token: string;
+    unsubscribed_at: string | null;
+  }>;
+
+  const shopAccounts: MatchedShopAccount[] = [];
+  const seenEmails = new Set<string>();
+  for (const row of shopRows) {
+    if (!zipsMatchLocally(jobZip, row.zip)) continue;
+    const email = row.email.trim().toLowerCase();
+    seenEmails.add(email);
+    shopAccounts.push({
+      userId: row.user_id,
+      email,
+      name: row.name,
+      shopName: row.shop_name,
+      city: row.city,
+      zip: row.zip,
+      phone: row.phone,
+      alertPhone: row.alert_phone ?? "",
+      emailAlerts: row.email_alerts === undefined ? true : Boolean(row.email_alerts),
+      smsAlerts: Boolean(row.sms_alerts),
+      unsubscribeToken: row.unsubscribe_token ?? "",
+    });
+  }
+
+  const leadRows = getDb()
+    .prepare("SELECT * FROM shop_alert_signups WHERE unsubscribed_at IS NULL")
+    .all() as Array<Parameters<typeof mapShopAlert>[0]>;
+
+  const alertLeads: ShopAlertSignup[] = [];
+  for (const row of leadRows) {
+    const lead = mapShopAlert(row);
+    if (!zipsMatchLocally(jobZip, lead.zip)) continue;
+    if (seenEmails.has(lead.email.trim().toLowerCase())) continue;
+    alertLeads.push(lead);
+  }
+
+  return { shopAccounts, alertLeads };
+}
+
+export function unsubscribeByToken(token: string): {
+  ok: boolean;
+  shopName: string;
+  email: string;
+  source: "shop_account" | "shop_alert_lead" | null;
+} {
+  const clean = token.trim();
+  if (!clean) return { ok: false, shopName: "", email: "", source: null };
+  const now = nowIso();
+
+  const lead = getDb()
+    .prepare("SELECT * FROM shop_alert_signups WHERE unsubscribe_token = ?")
+    .get(clean) as Parameters<typeof mapShopAlert>[0] | undefined;
+  if (lead) {
+    getDb()
+      .prepare(
+        "UPDATE shop_alert_signups SET unsubscribed_at = ?, email_alerts = 0, sms_alerts = 0, updated_at = ? WHERE unsubscribe_token = ?",
+      )
+      .run(now, now, clean);
+    getDb()
+      .prepare(
+        "UPDATE shop_leads SET unsubscribed_at = ?, email_alerts = 0, sms_alerts = 0, updated_at = ? WHERE email = ?",
+      )
+      .run(now, now, lead.email);
+    return { ok: true, shopName: lead.shop_name, email: lead.email, source: "shop_alert_lead" };
+  }
+
+  const shop = getDb()
+    .prepare(
+      `SELECT m.user_id, m.shop_name, u.email
+       FROM mechanic_profiles m
+       JOIN users u ON u.id = m.user_id
+       WHERE m.unsubscribe_token = ?`,
+    )
+    .get(clean) as { user_id: string; shop_name: string; email: string } | undefined;
+  if (shop) {
+    getDb()
+      .prepare(
+        "UPDATE mechanic_profiles SET unsubscribed_at = ?, email_alerts = 0, sms_alerts = 0 WHERE user_id = ?",
+      )
+      .run(now, shop.user_id);
+    return { ok: true, shopName: shop.shop_name, email: shop.email, source: "shop_account" };
+  }
+
+  return { ok: false, shopName: "", email: "", source: null };
 }
 
 export const DEMO_ACCOUNTS = {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { BROKER_COOKIE, brokerKey, brokerUnlocked } from "@/lib/auth";
-import { adminSnapshot } from "@/lib/db";
+import { adminSnapshot, notificationDeliverySummary } from "@/lib/db";
+import { notificationProviderStatus } from "@/lib/notifications";
 import { jsonError } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -10,7 +11,13 @@ export async function GET() {
   if (!(await brokerUnlocked())) {
     return Response.json({ error: "Enter the broker passcode" }, { status: 401 });
   }
-  return Response.json(adminSnapshot());
+  return Response.json({
+    ...adminSnapshot(),
+    notifications: {
+      providers: notificationProviderStatus(),
+      deliveries: notificationDeliverySummary(25),
+    },
+  });
 }
 
 export async function POST(request: Request) {

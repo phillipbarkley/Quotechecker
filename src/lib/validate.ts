@@ -171,6 +171,8 @@ export function parseShopAlertInput(body: unknown): {
   city: string;
   zip: string;
   specialties: string[];
+  emailAlerts: boolean;
+  smsAlerts: boolean;
 } {
   const data = (body ?? {}) as Record<string, unknown>;
   const shopName = text(data.shopName, 80);
@@ -180,6 +182,8 @@ export function parseShopAlertInput(body: unknown): {
   const place = text(data.place ?? data.city ?? data.zip, 80);
   const zip = zipFromCityOrZip(place) || normalizeZip(String(data.zip ?? ""));
   const city = text(data.city, 60) || cityFromPlace(place);
+  const emailAlerts = data.emailAlerts === undefined ? true : Boolean(data.emailAlerts);
+  const smsAlerts = data.smsAlerts === undefined ? false : Boolean(data.smsAlerts);
   const specialtiesRaw = Array.isArray(data.specialties) ? data.specialties : [];
   const specialties = Array.from(
     new Set(
@@ -193,6 +197,12 @@ export function parseShopAlertInput(body: unknown): {
   if (!contactName) throw new HttpError("Enter a contact name");
   if (!email.includes("@") || !email.includes(".")) throw new HttpError("Enter a valid email");
   if (phone && !looksLikePhone(phone)) throw new HttpError("Enter a 10-digit phone number or leave it blank");
+  if (smsAlerts && !looksLikePhone(phone)) {
+    throw new HttpError("Enter a 10-digit mobile phone number to turn on SMS alerts");
+  }
+  if (!emailAlerts && !smsAlerts) {
+    throw new HttpError("Keep email or SMS alerts turned on to receive local quote alerts");
+  }
   if (!place) throw new HttpError("Enter an IE or OC city or ZIP");
   if (!isValidZip(zip)) throw new HttpError("Enter a valid IE or OC city or 5-digit ZIP");
   if (!isInlandEmpireZip(zip) && !isOrangeCountyZip(zip)) {
@@ -200,7 +210,7 @@ export function parseShopAlertInput(body: unknown): {
   }
   if (!city) throw new HttpError("Enter the shop city");
   if (specialties.length === 0) throw new HttpError("Choose at least one specialty");
-  return { shopName, contactName, email, phone, city, zip, specialties };
+  return { shopName, contactName, email, phone, city, zip, specialties, emailAlerts, smsAlerts };
 }
 
 export { jsonError } from "./http";

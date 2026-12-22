@@ -1,8 +1,8 @@
 import { currentUser } from "@/lib/auth";
-import { acceptBid, getJob } from "@/lib/db";
+import { acceptBid, getJob, getJobDetail } from "@/lib/db";
 import { HttpError, jsonError, readJson } from "@/lib/http";
+import { notifyWinningShopOfAcceptedBid } from "@/lib/notifications";
 import { jobForViewer } from "@/lib/privacy";
-import { getJobDetail } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +23,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     acceptBid(id, bidId);
     const job = getJobDetail(id);
     if (!job) throw new HttpError("Job not found", 404);
+    const winningBid = job.bids.find((item) => item.id === bidId);
+    if (winningBid) {
+      await notifyWinningShopOfAcceptedBid(job, winningBid).catch(() => {});
+    }
     return Response.json({ job: jobForViewer(job, user) });
   } catch (error) {
     return jsonError(error);

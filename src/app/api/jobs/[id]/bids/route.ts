@@ -1,6 +1,7 @@
 import { currentUser } from "@/lib/auth";
 import { addBid, getJobDetail, getMechanicProfile } from "@/lib/db";
 import { HttpError, jsonError, readJson } from "@/lib/http";
+import { notifyDriverOfNewBid } from "@/lib/notifications";
 import { bidForViewer, jobForViewer } from "@/lib/privacy";
 import { rateLimit } from "@/lib/rate-limit";
 import { isShopProfileComplete } from "@/lib/shop-onboarding";
@@ -38,6 +39,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     });
     const bid = addBid({ jobId: id, mechanicUserId: user.id, ...input });
     const job = getJobDetail(id);
+    if (job) {
+      await notifyDriverOfNewBid(job, bid).catch(() => {});
+    }
     return Response.json(
       {
         bid: job ? bidForViewer(bid, job, user) : { ...bid, phone: bid.phone },
